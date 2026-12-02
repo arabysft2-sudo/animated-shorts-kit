@@ -203,6 +203,35 @@ export function drawWood(base: string, o: {planks?: number; vertical?: boolean; 
   }
   g.restore(); return rep(tex(c));
 }
+export function drawRock(base = '#6b6258', seed = 7) { // fractured rock face: strata bands, cracks, facet patches, speckles
+  const [c, g] = mk(256, 256), rnd = R(seed);
+  g.fillStyle = base; g.fillRect(0, 0, 256, 256);
+  // horizontal strata bands, slightly wavy in tone
+  for (let y = 0; y < 256; y += 30 + rnd() * 26) {
+    const h = 14 + rnd() * 26;
+    g.fillStyle = `rgba(${rnd() < 0.5 ? '255,240,220' : '20,14,10'},${0.06 + rnd() * 0.10})`;
+    g.fillRect(0, y, 256, h);
+    g.fillStyle = 'rgba(20,14,10,.35)'; g.fillRect(0, y + h, 256, 2);
+  }
+  // jagged cracks running down the face
+  g.lineCap = 'round';
+  for (let k = 0; k < 7; k++) {
+    let x = rnd() * 256, y = rnd() * 256;
+    g.strokeStyle = `rgba(24,16,12,${0.35 + rnd() * 0.3})`; g.lineWidth = 2 + rnd() * 2.5;
+    g.beginPath(); g.moveTo(x, y);
+    for (let s = 0; s < 5; s++) { x += (rnd() - 0.5) * 70; y += 12 + rnd() * 30; g.lineTo(x, y); }
+    g.stroke();
+  }
+  // lighter facet patches (broken rock planes catching light)
+  for (let k = 0; k < 12; k++) {
+    g.fillStyle = `rgba(255,244,225,${0.05 + rnd() * 0.08})`;
+    const x = rnd() * 256, y = rnd() * 256, w = 20 + rnd() * 50, h = 12 + rnd() * 30;
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + w, y + h * 0.3); g.lineTo(x + w * 0.7, y + h); g.lineTo(x, y + h * 0.7); g.closePath(); g.fill();
+  }
+  speck(g, 256, 256, 1200, 0.16, rnd, 3);
+  speck(g, 256, 256, 500, 0.14, rnd, 2, '255,244,225');
+  return rep(tex(c));
+}
 export function drawBrick(base = '#b9552f', mortar = '#d8c9a8') { // 1 m tile, 4 x 10 bricks
   const [c, g] = mk(256, 256), rnd = R(9); g.fillStyle = mortar; g.fillRect(0, 0, 256, 256);
   for (let r = 0; r < 10; r++) for (let i = -1; i < 4; i++) {
@@ -331,6 +360,40 @@ export function drawDisplay() { // painted shop-window display seen from the str
 export function drawSkyBack() { const [c, g] = mk(512, 256), rnd = R(19), sk = g.createLinearGradient(0, 0, 0, 256); sk.addColorStop(0, '#76a8dc'); sk.addColorStop(0.55, '#f3d29a'); sk.addColorStop(1, '#f6b878'); g.fillStyle = sk; g.fillRect(0, 0, 512, 256);
   g.fillStyle = 'rgba(255,245,225,.8)'; for (let i = 0; i < 8; i++) { const x = rnd() * 512, y = 40 + rnd() * 100; for (let k = 0; k < 5; k++) { g.beginPath(); g.ellipse(x + k * 18, y + (k % 2) * 5, 34, 10, 0, 0, 7); g.fill(); } }
   let x = 0; while (x < 512) { const w = 24 + rnd() * 40, h = 20 + rnd() * 55; g.fillStyle = 'rgba(170,110,90,.55)'; g.fillRect(x, 256 - h, w, h); x += w + 2; } return tex(c); }
+// City skyline for the rooftop backdrop ONLY (drawSkyBack is shared by 14 other
+// places, so it must not change). Same warm dusk sky, but a solid dark skyline:
+// the sky plane is 4 m tall and the 1.1 m parapet hides its bottom ~27%
+// (canvas y > ~186), so the buildings rise well above that — tops between
+// canvas y ~100 (2.4 m on the plane) and ~178 (1.2 m), i.e. up to ~1.3 m
+// of dark silhouette above the parapet, with lit windows and 2 antenna towers.
+export function drawSkyline() {
+  const [c, g] = mk(512, 256), rnd = R(23), sk = g.createLinearGradient(0, 0, 0, 256);
+  sk.addColorStop(0, '#76a8dc'); sk.addColorStop(0.55, '#f3d29a'); sk.addColorStop(1, '#f6b878');
+  g.fillStyle = sk; g.fillRect(0, 0, 512, 256);
+  g.fillStyle = 'rgba(255,245,225,.8)';
+  for (let i = 0; i < 8; i++) { const x = rnd() * 512, y = 30 + rnd() * 60; for (let k = 0; k < 5; k++) { g.beginPath(); g.ellipse(x + k * 18, y + (k % 2) * 5, 34, 10, 0, 0, 7); g.fill(); } }
+  // far band: hazy, lighter, shorter — mostly behind the parapet, peeking above it
+  let x = 0;
+  while (x < 512) { const w = 30 + rnd() * 44, h = 40 + rnd() * 45; g.fillStyle = 'rgba(146,102,88,.85)'; g.fillRect(x, 256 - h, w, h); x += w + 2; }
+  // near band: dark solid silhouettes, varied heights, setback top storeys, lit windows
+  x = 0;
+  while (x < 512) {
+    const w = 24 + rnd() * 38, h = 78 + rnd() * 78;
+    g.fillStyle = ['#2e2a33', '#3a3230', '#241f28', '#463a34'][Math.floor(rnd() * 4)];
+    g.fillRect(x, 256 - h, w, h);
+    if (rnd() < 0.5) { const sw = w * (0.5 + rnd() * 0.3), sh = 12 + rnd() * 14; g.fillRect(x + (w - sw) / 2, 256 - h - sh, sw, sh); }
+    g.fillStyle = 'rgba(255,216,74,.9)';
+    for (let wy = 256 - h + 10; wy < 244; wy += 14) for (let wx = x + 6; wx < x + w - 6; wx += 11) if (rnd() < 0.45) g.fillRect(wx, wy, 5, 7);
+    x += w + 2;
+  }
+  // 2 towers with antennas + red beacons, rising above the band
+  for (const tx of [90, 400]) {
+    g.fillStyle = '#1d1a22'; g.fillRect(tx, 256 - 168, 16, 168);
+    g.strokeStyle = '#1d1a22'; g.lineWidth = 3; g.beginPath(); g.moveTo(tx + 8, 256 - 168); g.lineTo(tx + 8, 256 - 196); g.stroke();
+    g.fillStyle = '#e8483a'; g.beginPath(); g.arc(tx + 8, 256 - 198, 4, 0, 7); g.fill();
+  }
+  return tex(c);
+}
 export function drawPegboard() { const [c, g] = mk(512, 256), rnd = R(12); g.fillStyle = '#b08850'; g.fillRect(0, 0, 512, 256);
   g.fillStyle = 'rgba(40,20,8,.55)'; for (let x = 8; x < 512; x += 16) for (let y = 8; y < 256; y += 16) { g.beginPath(); g.arc(x, y, 2.2, 0, 7); g.fill(); }
   g.lineJoin = g.lineCap = 'round'; const tool = (f: () => void) => { f(); };

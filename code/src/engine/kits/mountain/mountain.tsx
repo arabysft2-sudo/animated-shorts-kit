@@ -1,7 +1,7 @@
 import React, {useMemo} from 'react';
 import * as THREE from 'three';
 import {lookToon} from '../../look/look';
-import {drawWood, drawSky, drawPlaque} from '../../look/draw';
+import {drawWood, drawSky, drawPlaque, drawRock} from '../../look/draw';
 import {V, type V3} from '../../core/clock';
 import {Summit, ClimbingRope, Shelter, Boulder, Signpost} from './furniture';
 
@@ -20,12 +20,13 @@ const toon = lookToon;
 const useMats = () => useMemo(() => {
   const wd = (c: string, o: any = {}, rx = 1, ry = 1) => { const t = drawWood(c, o); t.repeat.set(rx, ry); return toon({map: t}); };
   const plq = (l: [string, number, string?][], o: any = {}) => toon({map: drawPlaque(l, o), emissive: '#3a2410'});
+  const rk = (c: string, seed: number) => { const t = drawRock(c, seed); t.repeat.set(2, 2); return toon({map: t}); };
   const mats = {
     ground: toon({color: '#8a7a68'}),
     slope: toon({color: '#7d7468'}),
-    rock: toon({color: '#6b6258'}),
-    rockD: toon({color: '#4e463e'}),
-    rockL: toon({color: '#9a938a'}),
+    rock: rk('#6b6258', 7),
+    rockD: rk('#4e463e', 8),
+    rockL: rk('#9a938a', 9),
     snow: toon({color: '#eef4fa'}),
     sky: new THREE.MeshBasicMaterial({map: drawSky('#7fb2e0', '#f2e3c0')}),
     cloud: toon({color: '#fdfbf6'}),
@@ -55,8 +56,23 @@ export const Mountain: React.FC<{m: Mats; f?: number}> = ({m}) => {
       <M g={cone} m={m.snow} p={[-2, 4.4, -4.6]} s={[0.72, 1.2, 0.72]} />
       <M g={cone} m={m.rockD} p={[4.5, 1.6, -4.6]} s={[2.5, 3.2, 2.5]} />
       <M g={cone} m={m.snow} p={[4.5, 2.8, -4.6]} s={[0.62, 0.8, 0.62]} />
-      <M g={box} m={m.rockD} p={[-2, 2.5, -3.4]} s={[5, 5, 1]} />
-      <M g={box} m={m.rock} p={[4.5, 1.6, -3.4]} s={[4, 3.2, 1]} />
+      {/* Terraced cliff face (was two flat slabs: 5x5 at [-2,2.5,-3.4] and 4x3.2 at
+          [4.5,1.6,-3.4]): stepped tiers recede with height so the face reads as a
+          mountain slope, not a rectangular slab. Tier fronts stay at z <= -2.9
+          (behind the rope line) so the climbing rope (z=-2.8) and path stones
+          stay in front of the rock. Tops match
+          the old slab tops (left 5.0 = left cone apex, right 3.25 ~ right cone apex). */}
+      <M g={box} m={m.rockD} p={[-2, 1.2, -3.4]} s={[5, 2.4, 1.0]} />
+      <M g={box} m={m.rock} p={[-2, 2.9, -3.6]} s={[4.2, 1.5, 0.9]} />
+      <M g={box} m={m.rockL} p={[-2, 3.95, -3.85]} s={[3.2, 1.1, 0.8]} />
+      <M g={box} m={m.rockL} p={[-2, 4.6, -4.0]} s={[2.6, 0.7, 0.7]} r={[-0.35, 0, 0]} />
+      <M g={box} m={m.rock} p={[4.5, 1.0, -3.4]} s={[4, 2.0, 1.0]} />
+      <M g={box} m={m.rockD} p={[4.5, 2.4, -3.6]} s={[3.2, 1.1, 0.9]} />
+      <M g={box} m={m.rockL} p={[4.5, 2.9, -3.85]} s={[2.2, 0.7, 0.8]} />
+      {/* Protruding outcrops break the tier edges */}
+      <M g={sph} m={m.rockL} p={[-3.9, 1.3, -2.85]} s={[0.5, 0.4, 0.3]} />
+      <M g={sph} m={m.rock} p={[0.3, 2.9, -3.1]} s={[0.4, 0.35, 0.25]} />
+      <M g={sph} m={m.rockD} p={[3.1, 1.1, -2.85]} s={[0.45, 0.35, 0.3]} />
       <M g={plane} m={m.slope} p={[0, 1.0, -0.6]} s={[12, 6, 1]} r={[-PI / 2 + 0.35, 0, 0]} />
       {[[-1.5, 5.2], [-0.9, 4.4], [-0.2, 3.6], [0.5, 2.8], [0.2, 2.45]].map((p) => (
         <M key={p.join(',')} g={circ} m={m.path} p={[p[0], 0.02, p[1]]} s={[0.55, 0.4, 1]} r={[-PI / 2, 0, 0]} rc={false} />

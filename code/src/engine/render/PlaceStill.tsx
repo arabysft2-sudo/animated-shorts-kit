@@ -72,66 +72,82 @@ import {useMats as useStudioMats, Studio} from '../kits/studio/studio';
 import {useMats as useTheaterMats, Theater} from '../kits/theater/theater';
 
 export type Angle = 'wide' | 'medium' | 'close';
-type Cam = {pos: V3; tgt: V3};
+type Cam = {pos: V3; tgt: V3; fov?: number}; // fov omitted = 38 (the 16 PASS places + all exteriors + bedroom)
 
-// Wide cameras. Run-1 critic fix (2026-12-02): the documented ENVIRONMENTS.md
-// wide angles were ALREADY in use in run 1 and failed — at fov 38 in 9:16 the
-// horizontal FOV is only ~22° (±11°), so a flat-on entry view shows only a
-// ~3 m slice of a wide wall. All 44 failing cameras were re-derived from kit
-// geometry (room bounds + content positions): diagonal / corner views for wide
-// interiors, far pull-backs (up to 56 m) for exteriors. A diagonal favours one
-// side wall; the opposite side's features are out of a single 9:16 frame and
-// belong to the medium/close angles. The 6 run-1 PASS places keep their
-// cameras EXACTLY as they were (marked PASS below).
+// Wide cameras. Run-2 critic fix (2026-12-02): run-1's far pull-backs (up to
+// 56 m) made exteriors a thin middle band, and the diagonal interiors were
+// still wall/floor-dominated — the binding constraint is the narrow ±11°
+// horizontal FOV at fov 38 in 9:16. Round-2 re-derivation (grid/vector search
+// + angular check per feature, silhouette points for exteriors):
+//   - Exteriors (12): brought closer by the group rule (fit the CORE — story
+//     object + sign + defining features — fill the frame, accept secondary
+//     edge crops). A 16 m-wide, 3 m-tall core cannot fill a 9:16 frame while
+//     its full width fits the ±11° wedge (band ~11–13% at any FOV/distance),
+//     so desert/park cap at ~15% and only farm/island reach 40–60% — the best
+//     the geometry allows; the fresh critic judges. fov stays 38.
+//   - Interiors (21): per-place FOV widening (fov field below; omitted = 38).
+//     FOV is vertical; hHalf = atan(tan(F/2)·9/16): F38→11.0°, F50→14.7°,
+//     F60→18.0°, F65→19.7°, F70→21.5°. Smallest FOV fitting the required
+//     features, cap 70. Opposite-wall pairs (e.g. courtroom dock/jury box,
+//     castle armors L/R, gym bags/weights) cannot share one wide at FOV ≤70 —
+//     they belong to medium/close angles. Front-wall signs sit behind any
+//     back-looking wide camera — they need reverse angles, not a wide fix.
+//   - Elevator: NO wide exists (grid search: min FOV 112.1 for all four
+//     features). Its entry is a doors + "3" indicator framing (FOV 50), NOT
+//     a wide — do not present it as one.
+//   - The 16 PASS places (run 1: grocery, alley, museum, airplane, stadium,
+//     cemetery; run 2: campsite, construction, downtown, garage, kitchen,
+//     library, office, restaurant, sea, station) keep their cameras EXACTLY
+//     as they were (marked PASS below) — no fov field, byte-identical.
 const WIDE: Record<string, Cam> = {
-  bank: {pos: [-5.0, 2.2, 3.4], tgt: [2.5, 1.2, -3.2]},
+  bank: {pos: [-3.75, 2, 1], tgt: [2.25, 1.3, -3.25], fov: 70},
   office: {pos: [-5.3, 2.2, 3.4], tgt: [3.0, 1.0, -1.5]},
-  bedroom: {pos: [4.0, 2.0, 2.5], tgt: [-2.5, 0.9, -2.0]},
-  courtroom: {pos: [5.3, 2.2, 3.9], tgt: [-0.5, 1.3, -3.1]},
-  police: {pos: [4.8, 2.0, 3.0], tgt: [-2.5, 1.2, -2.8]},
-  car: {pos: [0.8, 1.05, -0.9], tgt: [-0.5, 0.75, 0.85]},
-  desert: {pos: [18.0, 3.0, 33.0], tgt: [0.0, 1.5, -2.5]},
-  mountain: {pos: [-16.0, 3.5, 33.0], tgt: [1.0, 3.0, -2.0]},
-  cave: {pos: [3.0, 2.0, 3.8], tgt: [-1.5, 0.8, -3.0]},
-  island: {pos: [0.0, 3.8, 22.0], tgt: [-1.5, 1.2, -2.5]},
+  bedroom: {pos: [4.25, 2, -0.25], tgt: [-4.75, 1.2, -2.25]},
+  courtroom: {pos: [5.25, 2.1, 4.25], tgt: [-2.25, 1.3, -4.25], fov: 60},
+  police: {pos: [-0.85, 2, 3.15], tgt: [1.4, 1, -2.47], fov: 55},
+  car: {pos: [-0.75, 1.32, -0.8], tgt: [-0.2, 0.8, 0.65], fov: 70},
+  desert: {pos: [-21.6, 5, 32.39], tgt: [3.85, 3.4, -1.38]},
+  mountain: {pos: [8, 3, 22], tgt: [2, 2.6, 0.5]},
+  cave: {pos: [-5.75, 2, 3.25], tgt: [-0.25, 1.3, -1], fov: 70},
+  island: {pos: [-14.34, 5, 22.29], tgt: [-2.28, 0.6, 1.35]},
   campsite: {pos: [0.0, 3.2, 17.0], tgt: [-1.0, 1.0, -2.0]},
-  gasstation: {pos: [-4.0, 4.5, 19.0], tgt: [-2.5, 1.8, -3.0]},
+  gasstation: {pos: [-29.04, 2.25, 16.01], tgt: [-3.1, 0.6, -0.99]},
   stadium: {pos: [0, 4.5, 13], tgt: [0, 1.5, -2]}, // PASS (run 1) — unchanged
   construction: {pos: [0.0, 5.0, 21.0], tgt: [-2.5, 2.5, -3.5]},
   restaurant: {pos: [-4.2, 2.1, 2.9], tgt: [-0.5, 1.4, -1.0]},
-  street: {pos: [16.0, 3.0, 30.0], tgt: [1.5, 1.5, -1.0]},
-  market: {pos: [-14.0, 2.5, 24.0], tgt: [1.0, 1.5, -2.0]},
+  street: {pos: [26.35, 5, 16.05], tgt: [-1.5, 3.4, -3.95]},
+  market: {pos: [-26.08, 5, 21.32], tgt: [0, 3.4, -1.32]},
   station: {pos: [-16.0, 3.0, -12.0], tgt: [-1.0, 1.5, 0.0]},
-  school: {pos: [3.8, 2.0, 3.0], tgt: [-1.0, 1.1, -2.5]},
-  park: {pos: [16.0, 3.0, 28.0], tgt: [0.0, 1.2, -2.0]},
+  school: {pos: [-4.65, 1.8, 3.15], tgt: [0.21, 1, -3.32], fov: 60},
+  park: {pos: [26.83, 5, 33.73], tgt: [-0.45, 3.4, -1.97]},
   kitchen: {pos: [2.8, 1.6, 2.5], tgt: [-1.0, 0.8, -2.5]},
   garage: {pos: [9.3, 2.0, 5.4], tgt: [-8.0, 1.2, -3.5]},
   alley: {pos: [0, 1.8, 9.0], tgt: [0, 1.0, -3]}, // PASS (run 1) — unchanged
-  rooftop: {pos: [-12.0, 3.0, 22.0], tgt: [0.0, 1.2, -1.0]},
-  elevator: {pos: [-0.7, 1.6, -0.7], tgt: [0.4, 1.1, 0.9]},
-  palace: {pos: [-6.3, 2.4, 4.4], tgt: [1.0, 1.4, -3.5]},
-  lab: {pos: [-4.3, 2.0, 2.9], tgt: [-1.0, 1.1, -1.5]},
-  theater: {pos: [5.0, 1.9, 4.8], tgt: [-1.5, 1.2, -4.8]},
+  rooftop: {pos: [-6, 3.6, 23], tgt: [-0.5, 1.6, -1]},
+  elevator: {pos: [-0.65, 1.5, -0.65], tgt: [-0.25, 1.6, 0.48], fov: 50},
+  palace: {pos: [-6.65, 2.2, 4.65], tgt: [-0.87, 1, -4.77], fov: 65},
+  lab: {pos: [-4.65, 2.2, 3.15], tgt: [0.61, 1.03, -3.44], fov: 65},
+  theater: {pos: [-1.15, 2.1, 5.65], tgt: [0.1, 1, -2.89], fov: 60},
   museum: {pos: [0, 2.2, 3.8], tgt: [0, 1.2, -3]}, // PASS (run 1) — unchanged
-  factory: {pos: [-6.5, 2.3, 4.3], tgt: [-3.0, 1.1, -3.5]},
+  factory: {pos: [7.75, 2.1, 4.25], tgt: [3.5, 1.3, -0.75], fov: 70},
   library: {pos: [5.3, 2.2, 3.4], tgt: [-4.0, 1.2, -1.5]},
-  prison: {pos: [4.3, 2.0, 2.4], tgt: [-4.0, 1.2, -2.5]},
-  castle: {pos: [5.5, 2.3, 3.8], tgt: [-1.0, 1.1, -3.2]},
-  bunker: {pos: [3.9, 2.1, 2.9], tgt: [-1.5, 1.0, -3.0]},
-  studio: {pos: [5.2, 2.2, 3.8], tgt: [-1.0, 1.2, -3.5]},
-  harbor: {pos: [0.0, 3.5, 54.0], tgt: [0.0, 1.5, -2.0]},
+  prison: {pos: [4.65, 2.1, 2.65], tgt: [-1.9, 1.3, -2.01], fov: 55},
+  castle: {pos: [6.25, 2.1, 1.25], tgt: [-1.25, 1.3, -4.25], fov: 70},
+  bunker: {pos: [3.75, 2, 3.25], tgt: [-1.25, 1.2, -2.75], fov: 50},
+  studio: {pos: [-5.65, 2.8, 4.15], tgt: [-0.73, 1, -3.96], fov: 60},
+  harbor: {pos: [27.62, 5, 32.61], tgt: [2.55, 0.6, -2.62]},
   sea: {pos: [0.0, 3.0, 23.0], tgt: [0.0, 2.5, 0.0]},
-  snow: {pos: [8.0, 3.0, 30.0], tgt: [1.0, 1.5, -1.0]},
-  forest: {pos: [14.0, 3.0, 32.0], tgt: [-1.0, 1.5, -1.0]},
-  farm: {pos: [0.0, 3.8, 19.0], tgt: [-1.2, 1.2, -3.5]},
+  snow: {pos: [27.31, 5, 14.08], tgt: [3.1, 0.6, 0.08]},
+  forest: {pos: [27.61, 5, 22.46], tgt: [0.03, 0.6, -2.68]},
+  farm: {pos: [10.87, 5, 17.36], tgt: [0.44, 0.6, 1.48]},
   airplane: {pos: [0, 1.7, 5.2], tgt: [0, 1.0, -4]}, // PASS (run 1) — unchanged
-  airport: {pos: [0.0, 2.4, 12.0], tgt: [0.0, 1.8, -4.5]},
-  hotel: {pos: [6.0, 2.2, 4.2], tgt: [-1.5, 1.1, -4.0]},
-  gym: {pos: [-6.0, 2.2, 4.2], tgt: [2.0, 1.1, -2.5]},
-  mall: {pos: [6.5, 2.4, 5.0], tgt: [0, 1.0, -1.0]},
+  airport: {pos: [-7.75, 2, 3.35], tgt: [-1.25, 1.3, -2.75], fov: 60},
+  hotel: {pos: [-6.65, 1.9, 4.65], tgt: [-1.63, 1.3, -4.09], fov: 70},
+  gym: {pos: [-6.75, 1.7, 4.75], tgt: [2.25, 1.3, 0], fov: 70},
+  mall: {pos: [0, 2, 5.65], tgt: [0, 1.3, -4], fov: 70},
   cemetery: {pos: [0, 2.2, 8.5], tgt: [0, 1.2, -3]}, // PASS (run 1) — unchanged
-  spaceship: {pos: [-3.8, 2.0, 1.5], tgt: [0.3, 1.5, -2.5]},
-  hospital: {pos: [4.8, 2.0, 2.6], tgt: [-2.0, 1.0, -2.0]},
+  spaceship: {pos: [-5.65, 1.9, 3.65], tgt: [-0.85, 1, -3.41], fov: 70},
+  hospital: {pos: [5.75, 1.8, -2.75], tgt: [-4.25, 1.2, 0], fov: 60},
   grocery: {pos: [0, 2.0, 3.5], tgt: [0, 1.2, -8]}, // PASS (run 1) — unchanged
   downtown: {pos: [-48.0, 3.5, 13.0], tgt: [30.0, 2.0, 13.0]},
 };
@@ -212,14 +228,20 @@ const SCENES: Record<string, FC> = {
   theater: scene(useTheaterMats, Theater),
 };
 
-const StillCamera = ({pos, tgt}: Cam) => {
+const StillCamera = ({pos, tgt, fov}: Cam) => {
   const camera = useThree((state) => state.camera);
 
   useLayoutEffect(() => {
     camera.position.set(pos[0], pos[1], pos[2]);
     camera.lookAt(tgt[0], tgt[1], tgt[2]);
+    // Per-place FOV (round 2): fov omitted = 38. Must set fov + update the
+    // projection matrix here — ThreeCanvas only sets the initial fov (38).
+    // Cast: useThree's camera is typed as base Camera (no fov); the
+    // ThreeCanvas camera is a PerspectiveCamera, which carries fov.
+    (camera as THREE.PerspectiveCamera).fov = fov ?? 38;
+    camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
-  }, [camera, pos, tgt]);
+  }, [camera, pos, tgt, fov]);
 
   return null;
 };
@@ -260,7 +282,7 @@ export const PlaceStill = ({place = 'hospital', angle = 'wide'}: {place: string;
       camera={{fov: 38, near: 0.05, far: 450}}
     >
       <color attach="background" args={[LOOK_BG.day]} />
-      <StillCamera pos={cam.pos} tgt={cam.tgt} />
+      <StillCamera pos={cam.pos} tgt={cam.tgt} fov={cam.fov} />
       <PlaceLights tgt={cam.tgt} />
       <Scene />
     </ThreeCanvas>

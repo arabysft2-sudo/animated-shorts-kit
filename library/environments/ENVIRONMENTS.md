@@ -27,7 +27,7 @@ Reference code: `code/src/engine/kits/`. All sets are low-poly 3D with flat toon
 ## 5 · Bedroom / living room (`kits/bedroom/bedroom.tsx`, `furniture.tsx`)
 - Interior: wood-plank floor, wallpapered walls, cream ceiling with wood beams, daylight windows with red curtains on both side walls, entry door on the front wall, wall clock + framed "HOME" / "FAMILY" plaques on the back wall, two rugs (bedroom + living area).
 - Props: **bed** (teal blanket + red throw stripe, pillow — the story object, most detailed and brightest), nightstand with brass lamp + alarm clock + book, dusty-blue sofa with ochre cushions + red throw, coffee table with book + cup, TV on a low stand facing the sofa, hollow bookshelf with upright books + radio, side table with phone (screen lit) + cup.
-- Angles (9:16): wide establishing from the entry [0, 2.2, 2.6] → [0, 1.0, -2.0]; medium on the bed [-1.3, 1.5, 0.6] → [-3.5, 0.7, -1.88]; close on the nightstand [-1.5, 1.15, -1.5] → [-2.3, 0.65, -2.55] (phone close-up variant: [1.0, 1.0, -1.6] → [1.85, 0.62, -2.55]).
+- Angles (9:16): wide establishing from the entry [0, 2.2, 2.6] → [0, 1.0, -2.0]; medium on the bed [-1.3, 1.5, 0.6] → [-3.5, 0.7, -1.88]; close on the nightstand [-1.5, 1.15, -1.5] → [-2.3, 0.65, -2.55] (phone close-up variant: [1.0, 1.0, -1.6] → [1.85, 0.62, -2.55]); living-room (sofa/TV) [1.2, 1.5, -2.6] → [3.6, 0.8, 0.2] (sofa + coffee table + TV, from the front-left of the living zone — the wide cannot show both the bed zone and the living zone).
 
 ## 6 · Courtroom (`kits/courtroom/courtroom.tsx`, `furniture.tsx`)
 - Interior: wood-panelled walls, high daylight windows on both side walls, red carpet runner down the centre aisle, brass scales-of-justice emblem + COURT OF LAW sign above the bench, wall clock, two flags flanking the bench.
@@ -143,7 +143,7 @@ Reference code: `code/src/engine/kits/`. All sets are low-poly 3D with flat toon
 - Reading table with a brass lamp and the ancient open book (story object: glowing pages, most detailed and brightest), stacked books, ink pot.
 - Rolling ladder on a rail against the left bookshelf; globe on a brass stand.
 - Stone fireplace with a glowing fire, mantel, hearth; tall arched windows with daylight and red velvet curtains; red rug with gold edges; wall clock; "LIBRARY / READING ROOM" plaque above the entry.
-- Angles (9:16): wide [0, 1.9, 3.4] (full hall); medium [0.5, 1.4, 2.5] (table/book); close [−3.4, 1.6, 1.2] (bookshelf/ladder).
+- Angles (9:16): wide [0, 1.9, 3.4] (full hall); medium [0.5, 1.4, 2.5] (table/book); close [−3.4, 1.6, 1.2] (bookshelf/ladder); fireplace [0, 1.5, 1.5] (stone fireplace + glowing fire + mantel + clock, from the reading table — the wide trades the fireplace for the shelves).
 
 ## 26 · Prison / Jail Cell (`kits/prison/prison.tsx`, `furniture.tsx`)
 - Interior: a jail cell block, 10 × 6 × 3.5 m, floor y=0, entry from +z (guard corridor), for prison escapes, regret, true crime stories. Brick walls, concrete floor, wood ceiling beams.
@@ -302,6 +302,14 @@ Reference code: `code/src/engine/kits/`. All sets are low-poly 3D with flat toon
 - Two angled control panels with glowing screens flanking the platform, two wall consoles with accent screens, two crew seats.
 - Teal walkway strip down the centre, metal floor and walls, pressed-tin ceiling with three light strips, "SPACE STATION — BRIDGE, DECK 1" plaque sign above the entry.
 - Angles (9:16): wide [0, 2.2, 3.6] (full bridge); medium [2.8, 1.6, 0.6] (command chair); close [−2.2, 1.4, −1.8] (control panel; viewscreen variant [−1.8, 2.0, −1.2]).
+
+## 50 · Hospital ward (1816 Paris) (`kits/hospital/ward.tsx`, `furniture.tsx`)
+- Interior: a hospital ward / salle des malades, 12 × 6 × 3.6 m, entry from +z, for 1816 Paris / Laennec Shorts. Wood-plank floor, wallpapered walls, cream ceiling with wood beams, daylight windows with teal curtains on both side walls (3 per side).
+- 4 beds (white sheets + teal blankets) in the corners, one the story bed (red stripe + bedside oil lamp); cream privacy screens beside the beds.
+- Story object: the doctor's desk with the wooden-cylinder stethoscope (Laennec's wooden tube, brass ends) + papers + glowing oil lamp, against the back wall.
+- Medicine cabinet with glass door and 6 coloured bottles (green, ochre, blue, red, brown, white) on two shelves; wash basin on a stand in the front-left corner; wall clock above the desk.
+- "HÔPITAL NECKER / SALLE DES MALADES" plaque sign above the entry.
+- Angles (9:16): wide [5.75, 1.8, -2.75] → [-4.25, 1.2, 0.0], FOV 60 (back-right corner — the privacy screens block a front camera's view of the desk/cabinet; 3 beds + desk + oil lamp + stethoscope + basin); medium on the story bed [0.5, 1.5, 2.8] → [3.5, 0.7, 2.0]; close on the stethoscope [0.9, 1.3, -1.2] → [0.45, 0.95, -2.65].
 
 ## Palette (base, flat — not the premium light/grade)
 | use | colours |

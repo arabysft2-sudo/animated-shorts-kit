@@ -1,7 +1,7 @@
 import React, {useMemo} from 'react';
 import * as THREE from 'three';
 import {lookToon} from '../../look/look';
-import {drawWood, drawSidewalk, drawBrick, drawSkyBack, drawPlaque} from '../../look/draw';
+import {drawWood, drawSidewalk, drawBrick, drawSkyline, drawPlaque} from '../../look/draw';
 import {V, type V3} from '../../core/clock';
 import {WaterTank, AcUnit, Antenna, Bench, Clothesline} from './furniture';
 
@@ -32,7 +32,7 @@ const useMats = () => useMemo(() => {
     tankRed: toon({color: '#d84a2a'}),
     tankWhite: toon({color: '#f2efe6'}),
     acGrey: toon({color: '#9aa0a6'}),
-    sky: toon({map: drawSkyBack()}),
+    sky: toon({map: drawSkyline()}),
     laundryBlue: toon({color: '#5b8fb5'}),
     laundryWhite: toon({color: '#fdf9f6'}),
     laundryYellow: toon({color: '#e9b64a'}),

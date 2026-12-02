@@ -137,7 +137,7 @@ function convert(id: string, s: any, tiers: ReturnType<typeof inspect>[]) {
   };
   const hand = (k: keyof typeof h, tag: Tag = 'PROSE') => {
     const v = h[k];
-    if (typeof v !== 'string' && typeof v !== 'number') return false;
+    if (typeof v !== 'string' && typeof v !== 'number' && typeof v !== 'boolean') return false;
     put(k, v, tag, `HAND52[${q(id)}].${k} = ${q(v)}`);
     return true;
   };
@@ -152,9 +152,11 @@ function convert(id: string, s: any, tiers: ReturnType<typeof inspect>[]) {
     put('hair', '#2a1f1a', 'DEFAULT', 'no hair.colour or head.hairDark; documented missing-hair swatch');
 
   const style = at('hair.style');
-  if (!style) put('hairStyle', 'part', 'DEFAULT', 'legacy/absent hair.style; documented part fallback');
-  else if (own(hairMap, style.v)) mapped('hairStyle', style, hairMap[style.v], 'hair style conversion table');
-  else required('hairStyle', `unsupported ${q(style.v)}`);
+  if (!hand('hairStyle')) {
+    if (!style) put('hairStyle', 'part', 'DEFAULT', 'legacy/absent hair.style; documented part fallback');
+    else if (own(hairMap, style.v)) mapped('hairStyle', style, hairMap[style.v], 'hair style conversion table');
+    else required('hairStyle', `unsupported ${q(style.v)}`);
+  }
 
   const hat = at('hat.kind');
   if (hat?.v === 'none') {
@@ -174,6 +176,10 @@ function convert(id: string, s: any, tiers: ReturnType<typeof inspect>[]) {
     const band = hat?.v === 'diver' ? swatch('trim', 'band') : swatch('band', 'bill', 'trim', 'cuff');
     if (col) direct('hatCol', col); else hand('hatCol');
     if (band) direct('hatBand', band); else hand('hatBand');
+    const pom = at('hat.pom');
+    if (hat?.v === 'beanie' && pom?.v === true) put('pom', true, 'MAPPED', 'hat.pom = true; beanie pompom');
+    const backwards = at('hat.backwards');
+    if (backwards?.v === true) put('backwards', true, 'MAPPED', 'hat.backwards = true; backwards cap');
     if (hat?.v === 'hickory') note('hickory.js uses cap.js; stripe pattern lost.');
     if (look.hat?.value === 'cap' && look.hatBand) note('Cap painter ignores hatBand; peak uses hatCol.');
   }
@@ -233,6 +239,7 @@ const doc = all.filter(r =>
   const outfit = look.outfit.value;
   const outerColour = outfit === 'suit' ? layer(['jacket', 'coat'])
     : outfit === 'vest' ? layer(['jumper', 'vest'])
+    : outfit === 'dress' ? layer(['jacket', 'cardigan'])
     : undefined;
   const mainColour = outerColour ?? layers[0]?.colour;
   if (mainColour) mapped('main', mainColour, mainColour.v,
@@ -240,13 +247,15 @@ const doc = all.filter(r =>
   else if (layers.length) required('main', 'first torso layer has no colour');
   else if (!hand('main')) required('main', 'no torso layers or documented hand value');
 
-  const shirtColour = layer(['shirt', 'blouse']);
-  const secondColour = shirtColour ??
-    (outfit === 'suit' || outfit === 'vest' ? undefined : layers[1]?.colour);
-  if (secondColour) mapped('second', secondColour, secondColour.v,
-    shirtColour ? 'shirt/blouse layer' : 'second torso layer');
-  else if (!hand('second'))
-    put('second', '#f4ead6', 'DEFAULT', 'kit standard shirt cream; no under-garment layer');
+  if (!hand('second')) {
+    const shirtColour = layer(['shirt', 'blouse']);
+    const secondColour = shirtColour ??
+      (outfit === 'suit' || outfit === 'vest' ? undefined : layers[1]?.colour);
+    if (secondColour) mapped('second', secondColour, secondColour.v,
+      shirtColour ? 'shirt/blouse layer' : 'second torso layer');
+    else
+      put('second', '#f4ead6', 'DEFAULT', 'kit standard shirt cream; no under-garment layer');
+  }
 
   const accentColour = layer(['scarf']) ?? layerDetail('jacket', 'buttonColor') ??
     layerDetail('coat', 'buttonColor') ??
@@ -256,12 +265,42 @@ const doc = all.filter(r =>
   else if (!hand('accent'))
     put('accent', '#d8b040', 'DEFAULT', 'kit standard gold trim; no trim colour in spec');
 
+  // Apron: structured layer colour; stripes when the layer carries a pattern.
+  // noApron (hand table) excludes the four specs whose 'apron' layer is NOT a bib apron:
+  // mara (cream on cream — invisible), s4_diver1/2 (diving-suit front panel), s4_wire (jumpsuit panel).
+  if (hasLayer('apron') && !h.noApron) {
+    put('apron', true, 'MAPPED', 'apron torso layer present');
+    const ac = layer(['apron']);
+    if (ac) mapped('apronCol', ac, ac.v, 'apron layer colour');
+    const ap = layerDetail('apron', 'pattern.color', 'pattern.colour', 'patternColor', 'patternColour');
+    if (ap) mapped('apronStripes', ap, ap.v, 'apron pattern colour');
+  }
+  // Scarf: boolean flag; the colour is already L.accent (scarf is first in the accent priority).
+  if (hasLayer('scarf')) put('scarf', true, 'MAPPED', 'scarf torso layer present');
+  // Suspenders: structured layer colour.
+  const sus = layer(['suspenders']);
+  if (sus) mapped('suspCol', sus, sus.v, 'suspenders layer colour');
+
   if (trousers) direct('pants', trousers);
   else if (!hand('pants', layers.length ? 'DEFAULT' : 'PROSE'))
     required('pants', 'no torso.outfit.trousers or documented hand value');
 
   hand('shoe', id === 'inspector' ? 'DEFAULT' : 'PROSE');
   if (at('torso.body.W')) direct('wide', at('torso.body.W')!); else hand('wide');
+
+  // Dots: headscarf polka dots (greta) and dress polka dots (dotty) come from the hand table;
+  // the painters draw dots only when L.dots is set (blind3_felix: no dots field, no dots).
+  hand('dots');
+  // Kid build: kit kid renders at scale 0.64 with headK 1.12 (charparts.ts kid LOOKS entry).
+  if (buildRef?.v === 'kid') {
+    put('scale', 0.64, 'MAPPED', 'torso.body.build = "kid"; kit kid scale');
+    put('headK', 1.12, 'MAPPED', 'torso.body.build = "kid"; kit kid headK');
+  }
+  // Prose-only feature flags (hand table): postman satchel, ruby skirt, br_guy open shirt.
+  hand('satchel');
+  hand('satchelCol');
+  hand('skirt');
+  hand('openShirt');
 
   const g = at('glasses.kind');
   if (g && g.v !== 'none') {

@@ -11,6 +11,7 @@ const StillCamera = () => {
   const camera = useThree((state) => state.camera);
 
   useLayoutEffect(() => {
+    camera.layers.enable(3); // NOINK character parts (rig.tsx); matches ink.ts:226.
     camera.position.copy(cam);
     camera.lookAt(0, 0.9, 0);
     camera.updateMatrixWorld();

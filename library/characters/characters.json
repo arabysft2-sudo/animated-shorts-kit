@@ -1,0 +1,570 @@
+[
+  {
+    "id": "goldman",
+    "role": "Store owner / inventor hero",
+    "age": "adult man",
+    "costume": "fedora, round glasses, navy suit, apron, red tie",
+    "shape": "proud dumpling-shaped ball head",
+    "code": "code/engine/chars/charparts.ts → LOOKS['goldman'], SHAPES['goldman']"
+  },
+  {
+    "id": "woman",
+    "role": "Shopper",
+    "age": "adult woman",
+    "costume": "teal cloche hat, orange dress with cream dots",
+    "shape": "round egg head, pert hat",
+    "code": "code/engine/chars/charparts.ts → LOOKS['woman'], SHAPES['woman']"
+  },
+  {
+    "id": "man",
+    "role": "Strong worker",
+    "age": "adult man",
+    "costume": "grey flat cap, cream shirt, blue overalls, big arms, mustache",
+    "shape": "square ball head, wide",
+    "code": "code/engine/chars/charparts.ts → LOOKS['man'], SHAPES['man']"
+  },
+  {
+    "id": "grandma",
+    "role": "Grandma",
+    "age": "elderly woman",
+    "costume": "white bun, glasses, purple dress with lace",
+    "shape": "soft pear, a bit smaller",
+    "code": "code/engine/chars/charparts.ts → LOOKS['grandma'], SHAPES['grandma']"
+  },
+  {
+    "id": "youngman",
+    "role": "Young man",
+    "age": "young man",
+    "costume": "straw boater, slick hair, mustard vest, navy trousers",
+    "shape": "ball head, rakish hat",
+    "code": "code/engine/chars/charparts.ts → LOOKS['youngman'], SHAPES['youngman']"
+  },
+  {
+    "id": "youngwoman",
+    "role": "Young woman",
+    "age": "young woman",
+    "costume": "wavy blond hair, teal dress with light dots",
+    "shape": "round egg",
+    "code": "code/engine/chars/charparts.ts → LOOKS['youngwoman'], SHAPES['youngwoman']"
+  },
+  {
+    "id": "shopper",
+    "role": "Tired shopper",
+    "age": "adult woman",
+    "costume": "orange cloche, blue dress with dots",
+    "shape": "round",
+    "code": "code/engine/chars/charparts.ts → LOOKS['shopper'], SHAPES['shopper']"
+  },
+  {
+    "id": "shopper2",
+    "role": "Gentleman shopper",
+    "age": "adult man",
+    "costume": "grey fedora, brick-red suit, mustache",
+    "shape": "squarish",
+    "code": "code/engine/chars/charparts.ts → LOOKS['shopper2'], SHAPES['shopper2']"
+  },
+  {
+    "id": "kid",
+    "role": "Kid",
+    "age": "child",
+    "costume": "teal cap, mustard shirt, blue shorts",
+    "shape": "round, big head, small body",
+    "code": "code/engine/chars/charparts.ts → LOOKS['kid'], SHAPES['kid']"
+  },
+  {
+    "id": "magee",
+    "role": "Old inventor",
+    "age": "elderly man",
+    "costume": "tan fedora, grey hair, brown suit, glasses, mustache",
+    "shape": "ball head, slight forward lean",
+    "code": "code/engine/chars/charparts.ts → LOOKS['magee'], SHAPES['magee']"
+  },
+  {
+    "id": "preacher",
+    "role": "Stern preacher",
+    "age": "adult man",
+    "costume": "black fedora, black suit, white collar",
+    "shape": "narrow, stiff",
+    "code": "code/engine/chars/charparts.ts → LOOKS['preacher'], SHAPES['preacher']"
+  },
+  {
+    "id": "rancher",
+    "role": "Rancher",
+    "age": "adult man",
+    "costume": "wide tan hat, brown vest, blue trousers, mustache",
+    "shape": "wide square jaw",
+    "code": "code/engine/chars/charparts.ts → LOOKS['rancher'], SHAPES['rancher']"
+  },
+  {
+    "id": "cop",
+    "role": "Policeman",
+    "age": "adult man",
+    "costume": "navy police cap, navy uniform, gold buttons, mustache",
+    "shape": "square jaw, upright",
+    "code": "code/engine/chars/charparts.ts → LOOKS['cop'], SHAPES['cop']"
+  },
+  {
+    "id": "nurse",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['nurse'], SHAPES['nurse']",
+    "role": "Sentence (agent S, 2026-11-04): 'A tall slim nurse with a blonde ponytail, in a",
+    "age": "adult",
+    "costume": "blouse, apron, buttons",
+    "shape": "slim"
+  },
+  {
+    "id": "teacher",
+    "role": "Teacher",
+    "age": "adult woman",
+    "costume": "hair bun, glasses, mustard dress",
+    "shape": "soft round",
+    "code": "code/engine/chars/charparts.ts → LOOKS['teacher'], SHAPES['teacher']"
+  },
+  {
+    "id": "banker",
+    "role": "Banker",
+    "age": "adult man",
+    "costume": "black fedora, grey suit, red tie, mustache",
+    "shape": "squarish, leans back",
+    "code": "code/engine/chars/charparts.ts → LOOKS['banker'], SHAPES['banker']"
+  },
+  {
+    "id": "oldman",
+    "role": "Old man",
+    "age": "elderly man",
+    "costume": "brown flat cap, white hair, glasses, brown vest",
+    "shape": "soft, leans forward, a bit smaller",
+    "code": "code/engine/chars/charparts.ts → LOOKS['oldman'], SHAPES['oldman']"
+  },
+  {
+    "id": "paperboy",
+    "role": "Paperboy",
+    "age": "child",
+    "costume": "red cap, cream shirt, grey shorts",
+    "shape": "round, big head",
+    "code": "code/engine/chars/charparts.ts → LOOKS['paperboy'], SHAPES['paperboy']"
+  },
+  {
+    "id": "mechanic",
+    "role": "Mechanic",
+    "age": "adult man",
+    "costume": "blue cap, blue overalls over cream shirt, big arms",
+    "shape": "wide square jaw",
+    "code": "code/engine/chars/charparts.ts → LOOKS['mechanic'], SHAPES['mechanic']"
+  },
+  {
+    "id": "baker",
+    "role": "Baker",
+    "age": "adult woman",
+    "costume": "wavy hair, pink dress with dots, apron",
+    "shape": "round",
+    "code": "code/engine/chars/charparts.ts → LOOKS['baker'], SHAPES['baker']"
+  },
+  {
+    "id": "blind2_ines",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['blind2_ines'], SHAPES['blind2_ines']",
+    "role": "blind2: 'Ines, a tall businesswoman with a black bob, square glasses and a grey",
+    "age": "adult",
+    "costume": "blouse, jacket, pocket, square",
+    "shape": "slim"
+  },
+  {
+    "id": "blind2_theo",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['blind2_theo'], SHAPES['blind2_theo']",
+    "role": "blind2: 'Theo, a chubby teenage boy with messy blond hair, a green jumper and a",
+    "age": "teen",
+    "costume": "ballcap #c8562e, jumper, trousers",
+    "shape": "stout"
+  },
+  {
+    "id": "blind3_felix",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['blind3_felix'], SHAPES['blind3_felix']",
+    "role": "blind3: 'Felix, a tall skinny young jogger with a red headscarf tied as a headba",
+    "age": "young",
+    "costume": "headscarf #d23a2e, jumper, placket, trousers",
+    "shape": "slim"
+  },
+  {
+    "id": "blind3_nora",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['blind3_nora'], SHAPES['blind3_nora']",
+    "role": "blind3: 'Nora, a small elderly lady with a white bun, a purple cardigan and a lo",
+    "age": "elderly",
+    "costume": "blouse, jacket, pocket",
+    "shape": "medium"
+  },
+  {
+    "id": "blind3_okafor",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['blind3_okafor'], SHAPES['blind3_okafor']",
+    "role": "blind3: 'Mr Okafor, a stout park keeper with a grey flat cap, a full black beard",
+    "age": "adult",
+    "costume": "flatcap #8a8a90, jacket, belt, pocket, trousers, beard",
+    "shape": "stout"
+  },
+  {
+    "id": "blind4_rosa",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['blind4_rosa'], SHAPES['blind4_rosa']",
+    "role": "blind4: 'Rosa, a plump grandmother with grey curly hair, round glasses, and a re",
+    "age": "adult",
+    "costume": "blouse, apron, pocket, round",
+    "shape": "plump stout"
+  },
+  {
+    "id": "blind4_sam",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['blind4_sam'], SHAPES['blind4_sam']",
+    "role": "blind4: 'Sam, a lanky teenage boy with messy black hair, a purple jumper and gre",
+    "age": "teen",
+    "costume": "jumper, trousers",
+    "shape": "slim"
+  },
+  {
+    "id": "blind5_lena",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['blind5_lena'], SHAPES['blind5_lena']",
+    "role": "blind5: 'Lena, a tall woman with long black hair in a ponytail, sunglasses and a",
+    "age": "adult",
+    "costume": "blouse, coat, belt, trousers",
+    "shape": "slim"
+  },
+  {
+    "id": "blind5_mo",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['blind5_mo'], SHAPES['blind5_mo']",
+    "role": "blind5: 'Mo, a short stout delivery man with a ginger beard, a blue ball cap and",
+    "age": "adult",
+    "costume": "ballcap #2f5fb3, shirt, jacket, pocket, trousers, beard",
+    "shape": "stout"
+  },
+  {
+    "id": "blind6_bea",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['blind6_bea'], SHAPES['blind6_bea']",
+    "role": "blind6: 'Bea, a skinny old lady with a lilac bun, cat-eye glasses and a green ca",
+    "age": "adult",
+    "costume": "blouse, jacket, pocket, square",
+    "shape": "slim"
+  },
+  {
+    "id": "blind6_otto",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['blind6_otto'], SHAPES['blind6_otto']",
+    "role": "blind6: 'Otto, a big round chef with a black curly moustache, a white chef's hat",
+    "age": "adult",
+    "costume": "chef #f4f0ec, jumper, buttons, buttons, apron, trousers, mustache",
+    "shape": "stout"
+  },
+  {
+    "id": "blind_dot",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['blind_dot'], SHAPES['blind_dot']",
+    "role": "Dot, a short round tourist woman with curly red hair, round sunglasses, a flower",
+    "age": "adult",
+    "costume": "blouse, belt, sun",
+    "shape": "stout"
+  },
+  {
+    "id": "blind_gus",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['blind_gus'], SHAPES['blind_gus']",
+    "role": "Gus, a lanky old fisherman with a grey beard, a yellow raincoat and a beanie (bl",
+    "age": "adult",
+    "costume": "beanie #2f4566, jumper, coat, pocket, trousers, beard",
+    "shape": "slim"
+  },
+  {
+    "id": "boss",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['boss'], SHAPES['boss']",
+    "role": "The Boss",
+    "age": "adult",
+    "costume": "bowler #776c7a",
+    "shape": "round ball head"
+  },
+  {
+    "id": "bouncer",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['bouncer'], SHAPES['bouncer']",
+    "role": "Sentence (agent S, 2026-11-04): 'A big bald bouncer with stubble, in a black sui",
+    "age": "adult",
+    "costume": "shirt, jacket, tie, trousers, beard",
+    "shape": "stout"
+  },
+  {
+    "id": "br_guy",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['br_guy'], SHAPES['br_guy']",
+    "role": "backrooms (agent C, 2026-11-04): 'Cal, the guy Maya grabs by the collar: average",
+    "age": "adult",
+    "costume": "shirt, jacket, pocket, trousers, beard",
+    "shape": "medium"
+  },
+  {
+    "id": "br_lena",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['br_lena'], SHAPES['br_lena']",
+    "role": "backrooms (agent C, 2026-11-04): 'Lena, the one who went missing on day two (fla",
+    "age": "adult",
+    "costume": "jumper, scarf, trousers",
+    "shape": "medium curvy"
+  },
+  {
+    "id": "br_maya",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['br_maya'], SHAPES['br_maya']",
+    "role": "backrooms (agent C, 2026-11-04): 'Maya, the calm one the film turns on: tall and",
+    "age": "adult",
+    "costume": "shirt, coat, belt, trousers",
+    "shape": "slim"
+  },
+  {
+    "id": "br_w1",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['br_w1'], SHAPES['br_w1']",
+    "role": "backrooms (agent C, 2026-11-04): 'Hank, a big older man: wide and heavy, bald on",
+    "age": "old man",
+    "costume": "shirt, coat, belt, pocket, trousers, beard",
+    "shape": "stout"
+  },
+  {
+    "id": "br_w2",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['br_w2'], SHAPES['br_w2']",
+    "role": "backrooms (agent C, 2026-11-04): 'Kip, a lanky teenager: very thin and tall, a s",
+    "age": "teenager",
+    "costume": "beanie #3a3940, jumper, pocket, trousers",
+    "shape": "slim"
+  },
+  {
+    "id": "br_w3",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['br_w3'], SHAPES['br_w3']",
+    "role": "backrooms (agent C, 2026-11-04): 'Dee, a short stout woman: dark curly hair, rou",
+    "age": "adult",
+    "costume": "blouse, jacket, pocket, round",
+    "shape": "stout"
+  },
+  {
+    "id": "br_w4",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['br_w4'], SHAPES['br_w4']",
+    "role": "backrooms (agent C, 2026-11-04): 'Omar, an average-height guy in a charcoal ball",
+    "age": "adult",
+    "costume": "ballcap #34363e, jumper, placket, suspenders, trousers, square, beard",
+    "shape": "medium"
+  },
+  {
+    "id": "chef",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['chef'], SHAPES['chef']",
+    "role": "Sentence (agent S, 2026-11-04): 'A stout chef with a tall white toque, a full bl",
+    "age": "adult",
+    "costume": "chef #f4f0ec, jumper, buttons, buttons, scarf, trousers, beard",
+    "shape": "stout"
+  },
+  {
+    "id": "docs4_rider",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['docs4_rider'], SHAPES['docs4_rider']",
+    "role": "docs4: 'a wiry young woman cyclist with curly ginger hair, a teal sweatband with",
+    "age": "young",
+    "costume": "headband #2f8f8a, jumper, placket, pocket, trousers",
+    "shape": "slim"
+  },
+  {
+    "id": "dotty",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['dotty'], SHAPES['dotty']",
+    "role": "Sentence (agent S, 2026-11-04): 'A little girl with brown pigtails in a yellow d",
+    "age": "child",
+    "costume": "blouse, belt",
+    "shape": "kid"
+  },
+  {
+    "id": "engineer",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['engineer'], SHAPES['engineer']",
+    "role": "The young engineer (f0-108)",
+    "age": "young",
+    "costume": "hickory #3a5a98",
+    "shape": "round ball head"
+  },
+  {
+    "id": "farmer",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['farmer'], SHAPES['farmer']",
+    "role": "Sentence (agent S, 2026-11-04): 'A weathered farmer with a wide straw sun hat, a",
+    "age": "adult",
+    "costume": "strawhat #ddc279, shirt, suspenders, pocket, trousers, beard",
+    "shape": "medium"
+  },
+  {
+    "id": "greta",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['greta'], SHAPES['greta']",
+    "role": "Sentence (agent S, 2026-11-04): 'A plump market woman in a red polka-dot headsca",
+    "age": "adult",
+    "costume": "headscarf #b8434e, blouse, jacket",
+    "shape": "plump curvy"
+  },
+  {
+    "id": "inspector",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['inspector'], SHAPES['inspector']",
+    "role": "The Rival Inspector (2026-11-03, inspector builder)",
+    "age": "adult",
+    "costume": "officer #2e3c62",
+    "shape": "round ball head"
+  },
+  {
+    "id": "mara",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['mara'], SHAPES['mara']",
+    "role": "Mara, the baker (The Last Loaf, agent F)",
+    "age": "adult",
+    "costume": "blouse, buttons, apron",
+    "shape": "curvy"
+  },
+  {
+    "id": "passenger",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['passenger'], SHAPES['passenger']",
+    "role": "The Passenger (2026-11-03, s09 fitter)",
+    "age": "adult",
+    "costume": "tophat #3d3742",
+    "shape": "round ball head"
+  },
+  {
+    "id": "pip",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['pip'], SHAPES['pip']",
+    "role": "Pip, the kid (The Last Loaf, agent F)",
+    "age": "child",
+    "costume": "ballcap #4f8640, jumper, trousers",
+    "shape": "kid"
+  },
+  {
+    "id": "postman",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['postman'], SHAPES['postman']",
+    "role": "Sentence (agent S, 2026-11-04): 'A lanky postman in a navy uniform jacket with b",
+    "age": "adult",
+    "costume": "flatcap #6f6a72, shirt, jacket, belt, pocket, trousers",
+    "shape": "slim"
+  },
+  {
+    "id": "proof_june",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['proof_june'], SHAPES['proof_june']",
+    "role": "fix1 proof: 'June, a slim young woman with an auburn bob, sunglasses, a white bl",
+    "age": "young",
+    "costume": "blouse, jacket, pocket, sun",
+    "shape": "slim"
+  },
+  {
+    "id": "proof_ray",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['proof_ray'], SHAPES['proof_ray']",
+    "role": "fix1 proof: 'Ray, a medium-built middle-aged man in a brown flat cap, short dark",
+    "age": "middle-aged",
+    "costume": "flatcap #8a6440, shirt, jacket, trousers, beard",
+    "shape": "medium"
+  },
+  {
+    "id": "ruby",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['ruby'], SHAPES['ruby']",
+    "role": "Sentence (agent S, 2026-11-04): 'A young woman with red curly hair and round sun",
+    "age": "young",
+    "costume": "jumper, sun",
+    "shape": "curvy"
+  },
+  {
+    "id": "s4_big",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['s4_big'], SHAPES['s4_big']",
+    "role": "S-4: the giant torpedoman, tall and wide, black full beard, navy watch cap, dark",
+    "age": "adult",
+    "costume": "beanie #31405f, shirt, coat, trousers, beard",
+    "shape": "stout"
+  },
+  {
+    "id": "s4_chief",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['s4_chief'], SHAPES['s4_chief']",
+    "role": "S-4: the old chief, stout, bald on top, grey walrus moustache, undershirt and br",
+    "age": "adult",
+    "costume": "jumper, suspenders, belt, trousers, beard",
+    "shape": "stout"
+  },
+  {
+    "id": "s4_cook",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['s4_cook'], SHAPES['s4_cook']",
+    "role": "S-4: the ship's cook, short and round, stubble, ochre flat cap, stained apron ov",
+    "age": "adult",
+    "costume": "flatcap #b9913f, shirt, apron, trousers, beard",
+    "shape": "stout"
+  },
+  {
+    "id": "s4_diver1",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['s4_diver1'], SHAPES['s4_diver1']",
+    "role": "S-4: the veteran hard-hat diver, bulky tan canvas suit, brass helmet with a roun",
+    "age": "adult",
+    "costume": "diver #c79a3e, jumper, apron, belt, trousers, mustache",
+    "shape": "stout"
+  },
+  {
+    "id": "s4_diver2",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['s4_diver2'], SHAPES['s4_diver2']",
+    "role": "S-4: the young hard-hat diver who gets snagged, slimmer olive canvas suit, coppe",
+    "age": "young",
+    "costume": "diver #c4693a, jumper, apron, belt, trousers",
+    "shape": "stout"
+  },
+  {
+    "id": "s4_kid",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['s4_kid'], SHAPES['s4_kid']",
+    "role": "S-4: the youngest sailor, skinny, big eyes, messy black hair, faded chambray dun",
+    "age": "adult",
+    "costume": "shirt, pocket, scarf, trousers",
+    "shape": "slim"
+  },
+  {
+    "id": "s4_lt",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['s4_lt'], SHAPES['s4_lt']",
+    "role": "S-4: the lieutenant, tall and thin, officer cap, navy coat with brass buttons, t",
+    "age": "adult",
+    "costume": "officer #f0ece2, shirt, tie, jacket, trousers, mustache",
+    "shape": "slim"
+  },
+  {
+    "id": "s4_navy",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['s4_navy'], SHAPES['s4_navy']",
+    "role": "S-4: the Navy signalman on the rescue ship, medium build, yellow oilskin coat, n",
+    "age": "adult",
+    "costume": "beanie #27324f, jumper, coat, trousers",
+    "shape": "medium"
+  },
+  {
+    "id": "s4_skipper",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['s4_skipper'], SHAPES['s4_skipper']",
+    "role": "S-4: the Coast Guard skipper, stout, handlebar moustache, dark officer cap, doub",
+    "age": "adult",
+    "costume": "officer #2d3a58, shirt, coat, trousers, mustache",
+    "shape": "stout"
+  },
+  {
+    "id": "s4_smuggler",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['s4_smuggler'], SHAPES['s4_smuggler']",
+    "role": "S-4: a whiskey smuggler, lanky, black stubble, grey flat cap, striped sailor jer",
+    "age": "adult",
+    "costume": "flatcap #6c6a66, jumper, belt, trousers, beard",
+    "shape": "slim"
+  },
+  {
+    "id": "s4_wire",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['s4_wire'], SHAPES['s4_wire']",
+    "role": "S-4: the wiry machinist, very thin, buzz cut, round glasses, olive overall bib o",
+    "age": "adult",
+    "costume": "jumper, apron, trousers, round",
+    "shape": "slim"
+  },
+  {
+    "id": "teen",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['teen'], SHAPES['teen']",
+    "role": "Sentence (agent S, 2026-11-04): 'A skinny teenage boy in a mustard beanie with a",
+    "age": "teen",
+    "costume": "beanie #d0a032, jumper, pocket, trousers",
+    "shape": "slim"
+  },
+  {
+    "id": "townsperson",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['townsperson'], SHAPES['townsperson']",
+    "role": "The Townsperson (2026-11-03, s12 fitter)",
+    "age": "adult",
+    "costume": "bowler #c4bfbc",
+    "shape": "round ball head"
+  },
+  {
+    "id": "tycoon",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['tycoon'], SHAPES['tycoon']",
+    "role": "The Rival Tycoon (2026-11-03, tycoon builder)",
+    "age": "adult",
+    "costume": "tophat #3d3742",
+    "shape": "round ball head"
+  },
+  {
+    "id": "walter",
+    "code": "code/engine/chars/charparts.ts -> LOOKS['walter'], SHAPES['walter']",
+    "role": "Walter, the old man (The Last Loaf, agent F)",
+    "age": "old man",
+    "costume": "shirt, jacket, tie, trousers, round, beard",
+    "shape": "slim"
+  }
+]

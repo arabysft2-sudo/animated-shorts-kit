@@ -9,7 +9,19 @@ name: Render Short
  # C3: `-shortest` removed from the audio mux (run #3 failed `frames 149`):
  #     the video is 5.000011 s and the audio stem is 5.000 s, so `-shortest`
  #     cut the last video frame. Without it the mux keeps all 150 frames.
- 
+# C4: voice download step (Option A, 2026-12-02; Luna's two drafts for this fix
+#     failed — draft 1 was a wrong diff with no download step, draft 2 was
+#     garbage JSON with no diff — so the coordinator applied it with these
+#     NAMED corrections; Luna re-reviews the applied file): the voice wav can
+#     never be in the repo (*.wav is git-ignored) and no step fetched it, so a
+#     voiced video could never render. New `voice_url` dispatch input + a
+#     download step in assemble (before the audio step): downloads the wav,
+#     verifies it with ffprobe, normalizes it to 48 kHz stereo (raw 24 kHz
+#     mono voice + 48 kHz stereo SFX via amix yields a 24 kHz mono mix —
+#     proven locally), and places it at code/public/<video>/voice.wav.
+#     Voice null -> skip; voice set + no URL -> fail loudly, never render
+#     a voiced video silent.
+
 permissions:
   contents: read
 
@@ -28,6 +40,10 @@ on:
         description: 'Parallel chunks (max 20)'
         required: true
         default: '20'
+      voice_url:
+        description: 'Direct-download URL of the voice wav (e.g. a GitHub Release asset); empty = no voice download'
+        required: false
+        default: ''
 
 jobs:
   plan:
@@ -176,12 +192,51 @@ jobs:
             echo "file 'chunk-$i.mp4'" >> list.txt
           done
           ffmpeg -f concat -safe 0 -i list.txt -c copy -movflags +faststart ../video-only.mp4
+      - name: Download voice (voice_url)
+        run: |
+          # Voice delivery (Option A, 2026-12-02): the voice wav can never be in the
+          # repo (*.wav is git-ignored), so the dispatcher passes its public URL.
+          # Cases: voice null -> skip; voice set + URL -> download + normalize to
+          # 48 kHz stereo; voice set + no URL -> fail loudly (never render silent).
+          python3 - <<'PY' > voice_value.txt
+          import os, re
+          video = os.environ["VIDEO"]
+          set_ts = open(f"code/src/videos/{video}/set.tsx").read()
+          m = re.search(r"AUDIO[^=]*=\s*\{([^}]*)\}", set_ts, re.S)
+          if not m:
+              raise SystemExit("AUDIO block not found")
+          vm = re.search(r"voice:\s*'([^']*)'", m.group(1))
+          print(vm.group(1) if vm else "")
+          PY
+          VOICE_VAL=$(cat voice_value.txt)
+          if [ -z "$VOICE_VAL" ]; then
+            echo "No voice declared in set.tsx - skipping voice download."
+            exit 0
+          fi
+          if [ -z "${{ inputs.voice_url }}" ]; then
+            echo "::error::voice declared in set.tsx ($VOICE_VAL) but no voice_url input was given"
+            exit 1
+          fi
+          curl -fsSL --retry 3 -o voice-download.wav "${{ inputs.voice_url }}" || { echo "::error::voice download failed: curl could not fetch the URL"; exit 1; }
+          test -s voice-download.wav || { echo "::error::voice download failed: empty file"; exit 1; }
+          DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 voice-download.wav) || { echo "::error::voice download failed: ffprobe could not read the file"; exit 1; }
+          python3 -c "import sys; assert float(sys.argv[1]) > 0" "$DUR" || { echo "::error::voice download failed: no audio duration"; exit 1; }
+          mkdir -p "code/public/${VIDEO}"
+          # Normalize to 48 kHz stereo PCM: the recorded voice is 24 kHz mono, and
+          # mixing it raw with the 48 kHz stereo SFX stem via amix yields a 24 kHz
+          # mono mix (proven locally 2026-12-02). Normalizing first yields 48 kHz
+          # stereo all the way to the final AAC.
+          ffmpeg -v error -i voice-download.wav -ar 48000 -ac 2 -c:a pcm_s16le -y "code/public/${VIDEO}/voice.wav" || { echo "::error::voice normalize failed"; exit 1; }
+          test -s "code/public/${VIDEO}/voice.wav" || { echo "::error::voice normalize failed: empty output"; exit 1; }
+          echo "Voice ready: code/public/${VIDEO}/voice.wav (source ${DUR}s, normalized to 48 kHz stereo)"
+        env:
+          VIDEO: ${{ inputs.video }}
       - run: |
           # Read non-null AUDIO entries from set.tsx. Paths are relative to code/public/.
           # Design: one audio input -> direct mux; multiple -> ffmpeg amix then mux.
           # amix normalize=0 = plain sum, exact parity with Remotion's current overlay mix;
           # normalize=1 = safe against clipping but quieter (levels change). Pick 0.
-          # NOTE: voice + bed are designed but unproven today; only sfx/01_example sets audio.
+          # NOTE: voice is downloaded via the voice_url input (see the download step above); bed is designed but unproven; sfx is generated on-runner.
           python3 - <<'PY' > audio_files.txt
           import os, re
           video = os.environ["VIDEO"]

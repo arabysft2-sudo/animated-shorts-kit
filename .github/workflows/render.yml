@@ -69,7 +69,7 @@ jobs:
                   break
               chunks.append({"index": i, "start": s, "end": e})
           set_ts = open(f"code/src/videos/{video}/set.tsx").read()
-          audio = "false" if ("voice: null" in set_ts and "bed: null" in set_ts) else "true"
+          audio = "false" if ("voice: null" in set_ts and "bed: null" in set_ts and "sfx: null" in set_ts) else "true"
           with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
               fh.write(f"chunks={json.dumps(chunks)}\n")
               fh.write(f"total_frames={total}\n")
@@ -112,9 +112,20 @@ jobs:
           node-version: '20'
       - run: npm ci
         working-directory: code
-      - run: npx remotion browser ensure
+      - run: |
+          for i in 1 2 3; do
+            npx remotion browser ensure && exit 0
+            sleep 10
+          done
+          exit 1
         working-directory: code
-      - run: npx remotion render src/index.ts Video out/chunk-${{ matrix.chunk.index }}.mp4 --frames=${{ matrix.chunk.start }}-${{ matrix.chunk.end }} --codec h264 --crf 16 --image-format jpeg --jpeg-quality 92 --gl swangle --concurrency 2
+      - run: sudo apt-get update && sudo apt-get install -y python3-numpy python3-scipy
+        working-directory: code
+      - run: if [ -f "src/videos/${VIDEO}/sfx_cues.py" ]; then python3 src/engine/tools/audio/render_sfx.py "${VIDEO}"; fi
+        working-directory: code
+        env:
+          VIDEO: ${{ inputs.video }}
+      - run: npx remotion render src/index.ts Video out/chunk-${{ matrix.chunk.index }}.mp4 --frames=${{ matrix.chunk.start }}-${{ matrix.chunk.end }} --codec h264 --crf 16 --image-format jpeg --jpeg-quality 92 --gl swangle --concurrency 2 --timeout=120000
         working-directory: code
         env:
           VIDEO: ${{ inputs.video }}

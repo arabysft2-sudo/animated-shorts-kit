@@ -198,6 +198,7 @@ const Inner: React.FC<{f: number; rt: number; width: number; height: number}> = 
     <AbsoluteFill style={{backgroundColor: '#000'}}>
       {voice && AUDIO.voice && <Audio src={staticFile(AUDIO.voice)} />}
       {AUDIO.bed && <Audio src={staticFile(AUDIO.bed)} />}
+      {AUDIO.sfx && <Audio src={staticFile(AUDIO.sfx)} />}
       <div style={{position: 'absolute', inset: 0, filter: cc.blur > 0.5 ? `blur(${cc.blur}px)` : undefined, transform: cc.blur > 0.5 ? `scale(${1 + cc.blur * 0.004})` : undefined}}>
       <ThreeCanvas width={width} height={height} shadows="percentage" gl={{antialias: false}} camera={{fov: 38, near: 0.05, far: 450}}>
         <color attach="background" args={[bg]} />

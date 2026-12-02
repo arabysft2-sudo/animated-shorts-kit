@@ -6,7 +6,9 @@ name: Render Short
 #     videos (all AUDIO null). Now COUNT=0 -> the cp video-only path.
 # C2: AUDIO regex is `AUDIO[^=]*=` (was `AUDIO\s*=`): set.tsx declares AUDIO with
 #     a type annotation (`AUDIO: {...} = {...}`), so the old regex never matched.
-
+ # C3: `-shortest` removed from the audio mux (run #3 failed `frames 149`):
+ #     the video is 5.000011 s and the audio stem is 5.000 s, so `-shortest`
+ #     cut the last video frame. Without it the mux keeps all 150 frames.
 permissions:
   contents: read
 
@@ -214,7 +216,7 @@ jobs:
             AUDIO_SRC=mixed.wav
           fi
           if [ -f "audio_files.txt" ] && [ "$(wc -l < audio_files.txt)" -gt 0 ]; then
-            ffmpeg -i video-only.mp4 -i "$AUDIO_SRC" -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart final.mp4
+            ffmpeg -i video-only.mp4 -i "$AUDIO_SRC" -c:v copy -c:a aac -b:a 192k -movflags +faststart final.mp4
           else
             cp video-only.mp4 final.mp4
           fi

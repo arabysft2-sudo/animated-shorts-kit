@@ -1581,25 +1581,31 @@ export function bodyTex(who: Who, view: View): PartTex {
       if (back) { lineP([[0, top + 0.06], [0, bot - 0.09]], 0.005, 'rgba(36,23,38,.45)'); g.beginPath(); g.ellipse(0, top + 0.01, 0.07, 0.035, 0, 0, Math.PI); g.fillStyle = L.second; g.fill(); }
       else {
         const cx = fx * 0.085, vw = (L.openShirt && !side) ? 0.11 : (side ? 0.04 : 0.078);
-        g.beginPath(); g.moveTo(cx - vw, top + 0.015); g.lineTo(cx + (side ? 0.01 : 0), top + 0.2); g.lineTo(cx + vw + (side ? 0.06 : 0), top + 0.015); g.closePath(); fillInk(g, L.second, thin);
-        if (L.openShirt && !side && !back) lineP([[cx, top + 0.2], [cx, bot - 0.085]], 0.005, 'rgba(36,23,38,.5)');
-        // tie
-        const tx = cx + (side ? 0.035 : 0);
-        g.beginPath(); g.moveTo(tx - 0.02, top + 0.035); g.lineTo(tx + 0.02, top + 0.035); g.lineTo(tx + 0.013, top + 0.062); g.lineTo(tx - 0.013, top + 0.062); g.closePath(); fillInk(g, L.accent, 0.006);
-        g.beginPath(); g.moveTo(tx - 0.013, top + 0.062); g.lineTo(tx - 0.027, top + 0.19); g.lineTo(tx, top + 0.225); g.lineTo(tx + 0.027, top + 0.19); g.lineTo(tx + 0.013, top + 0.062); g.closePath(); fillInk(g, L.accent, 0.006);
-        lineP([[tx - 0.018, top + 0.12], [tx + 0.022, top + 0.1]], 0.006, 'rgba(255,255,255,.35)');
-        // lapels + opening + buttons
-        lineP([[cx - vw, top + 0.015], [cx - 0.02, top + 0.22]], thin); if (!side) lineP([[cx + vw, top + 0.015], [cx + 0.02, top + 0.22]], thin);
-        if (!side) { lineP([[0, top + 0.21], [0, L.apron ? -0.22 : bot - 0.085]], 0.005, 'rgba(36,23,38,.55)'); for (const y of [top + 0.27, top + 0.36]) { g.beginPath(); g.arc(0.012, y, 0.011, 0, 7); fillInk(g, '#d9c9a8', 0.004); } }
-        else for (const y of [top + 0.27, top + 0.36]) { g.beginPath(); g.arc(0.115, y, 0.01, 0, 7); fillInk(g, '#d9c9a8', 0.004); }
+        if (L.openShirt && !side) {
+          // open shirt panel (br_guy): wide red flannel panel down the open front, no tie, no buttons
+          g.beginPath(); g.moveTo(cx - 0.11, top + 0.015); g.lineTo(cx - 0.10, bot - 0.085); g.lineTo(cx + 0.10, bot - 0.085); g.lineTo(cx + 0.11, top + 0.015); g.closePath(); fillInk(g, L.second, thin);
+          lineP([[cx - 0.11, top + 0.015], [cx - 0.10, bot - 0.085]], thin); lineP([[cx + 0.11, top + 0.015], [cx + 0.10, bot - 0.085]], thin);
+          lineP([[cx, top + 0.2], [cx, bot - 0.085]], 0.005, 'rgba(36,23,38,.5)');
+        } else {
+          g.beginPath(); g.moveTo(cx - vw, top + 0.015); g.lineTo(cx + (side ? 0.01 : 0), top + 0.2); g.lineTo(cx + vw + (side ? 0.06 : 0), top + 0.015); g.closePath(); fillInk(g, L.second, thin);
+          // tie
+          const tx = cx + (side ? 0.035 : 0);
+          g.beginPath(); g.moveTo(tx - 0.02, top + 0.035); g.lineTo(tx + 0.02, top + 0.035); g.lineTo(tx + 0.013, top + 0.062); g.lineTo(tx - 0.013, top + 0.062); g.closePath(); fillInk(g, L.accent, 0.006);
+          g.beginPath(); g.moveTo(tx - 0.013, top + 0.062); g.lineTo(tx - 0.027, top + 0.19); g.lineTo(tx, top + 0.225); g.lineTo(tx + 0.027, top + 0.19); g.lineTo(tx + 0.013, top + 0.062); g.closePath(); fillInk(g, L.accent, 0.006);
+          lineP([[tx - 0.018, top + 0.12], [tx + 0.022, top + 0.1]], 0.006, 'rgba(255,255,255,.35)');
+          // lapels + opening + buttons
+          lineP([[cx - vw, top + 0.015], [cx - 0.02, top + 0.22]], thin); if (!side) lineP([[cx + vw, top + 0.015], [cx + 0.02, top + 0.22]], thin);
+          if (!side) { lineP([[0, top + 0.21], [0, L.apron ? -0.22 : bot - 0.085]], 0.005, 'rgba(36,23,38,.55)'); for (const y of [top + 0.27, top + 0.36]) { g.beginPath(); g.arc(0.012, y, 0.011, 0, 7); fillInk(g, '#d9c9a8', 0.004); } }
+          else for (const y of [top + 0.27, top + 0.36]) { g.beginPath(); g.arc(0.115, y, 0.01, 0, 7); fillInk(g, '#d9c9a8', 0.004); }
+        }
         if (!side) { g.beginPath(); g.moveTo(-0.13, top + 0.16); g.lineTo(-0.095, top + 0.13); g.lineTo(-0.08, top + 0.16); g.closePath(); fillInk(g, '#f4ead6', 0.004); lineP([[-0.14, top + 0.163], [-0.07, top + 0.163]], 0.005); }
       }
       // satchel at the hip (postman) — front and side views, inside the silhouette
       if (L.satchel && !back) {
-        const hx = side ? 0.08 : 0.14, hy = -0.02;
-        g.beginPath(); g.moveTo(hx - 0.035, hy - 0.06); g.lineTo(hx + 0.035, hy - 0.06); g.lineTo(hx + 0.035, hy + 0.07); g.lineTo(hx - 0.035, hy + 0.07); g.closePath(); fillInk(g, L.satchelCol ?? '#8a5a34', 0.007);
-        g.beginPath(); g.moveTo(hx - 0.035, hy - 0.025); g.lineTo(hx + 0.035, hy - 0.025); g.lineWidth = 0.005; g.strokeStyle = INK; g.stroke();
-        g.beginPath(); g.arc(hx, hy + 0.01, 0.007, 0, 7); g.fillStyle = '#c8a040'; g.fill(); g.lineWidth = 0.004; g.strokeStyle = INK; g.stroke();
+        const hx = side ? 0.04 : 0.06, hy = -0.02;
+        g.beginPath(); g.moveTo(hx - 0.04, hy - 0.07); g.lineTo(hx + 0.04, hy - 0.07); g.lineTo(hx + 0.04, hy + 0.08); g.lineTo(hx - 0.04, hy + 0.08); g.closePath(); fillInk(g, L.satchelCol ?? '#8a5a34', 0.007);
+        g.beginPath(); g.moveTo(hx - 0.04, hy + 0.005); g.lineTo(hx + 0.04, hy + 0.005); g.lineWidth = 0.005; g.strokeStyle = INK; g.stroke();
+        g.beginPath(); g.arc(hx - 0.015, hy + 0.01, 0.007, 0, 7); g.fillStyle = '#c8a040'; g.fill(); g.lineWidth = 0.004; g.strokeStyle = INK; g.stroke();
       }
     } else if (L.outfit === 'vest') {
       // cream shirt, mustard sweater vest, bow tie, trousers

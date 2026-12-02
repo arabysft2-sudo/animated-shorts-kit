@@ -1,4 +1,11 @@
 name: Render Short
+# Coordinator-applied corrections (2026-12-02; Luna's drafts failed twice, so the
+# coordinator applied the best draft with these NAMED corrections; Luna re-reviews):
+# C1: audio-step python prints the file list only `if files:` — an empty list used
+#     to print a lone newline, `wc -l` read 1, and `test -f ""` aborted SILENT
+#     videos (all AUDIO null). Now COUNT=0 -> the cp video-only path.
+# C2: AUDIO regex is `AUDIO[^=]*=` (was `AUDIO\s*=`): set.tsx declares AUDIO with
+#     a type annotation (`AUDIO: {...} = {...}`), so the old regex never matched.
 
 permissions:
   contents: read
@@ -125,7 +132,7 @@ jobs:
         working-directory: code
         env:
           VIDEO: ${{ inputs.video }}
-      - run: npx remotion render src/index.ts Video out/chunk-${{ matrix.chunk.index }}.mp4 --frames=${{ matrix.chunk.start }}-${{ matrix.chunk.end }} --codec h264 --crf 16 --image-format jpeg --jpeg-quality 92 --gl swangle --concurrency 2 --timeout=120000
+      - run: npx remotion render src/index.ts Video out/chunk-${{ matrix.chunk.index }}.mp4 --frames=${{ matrix.chunk.start }}-${{ matrix.chunk.end }} --codec h264 --crf 16 --image-format jpeg --jpeg-quality 92 --gl swangle --concurrency 2 --timeout=120000 --muted
         working-directory: code
         env:
           VIDEO: ${{ inputs.video }}
@@ -150,7 +157,10 @@ jobs:
           pattern: render-shard-*
           merge-multiple: true
           path: shards
-      - run: sudo apt-get update && sudo apt-get install -y ffmpeg imagemagick fonts-dejavu-core
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg imagemagick fonts-dejavu-core python3-numpy python3-scipy
+      - run: if [ -f "code/src/videos/${VIDEO}/sfx_cues.py" ]; then python3 code/src/engine/tools/audio/render_sfx.py "${VIDEO}"; fi
+        env:
+          VIDEO: ${{ inputs.video }}
       - run: |
           CHUNKS='${{ needs.plan.outputs.chunks }}'
           COUNT=$(python3 -c "import json,sys; print(len(json.loads(sys.argv[1])))" "$CHUNKS")
@@ -162,7 +172,54 @@ jobs:
           for i in $(seq 0 $((COUNT - 1))); do
             echo "file 'chunk-$i.mp4'" >> list.txt
           done
-          ffmpeg -f concat -safe 0 -i list.txt -c copy -movflags +faststart ../final.mp4
+          ffmpeg -f concat -safe 0 -i list.txt -c copy -movflags +faststart ../video-only.mp4
+      - run: |
+          # Read non-null AUDIO entries from set.tsx. Paths are relative to code/public/.
+          # Design: one audio input -> direct mux; multiple -> ffmpeg amix then mux.
+          # amix normalize=0 = plain sum, exact parity with Remotion's current overlay mix;
+          # normalize=1 = safe against clipping but quieter (levels change). Pick 0.
+          # NOTE: voice + bed are designed but unproven today; only sfx/01_example sets audio.
+          python3 - <<'PY' > audio_files.txt
+          import os, re
+          video = os.environ["VIDEO"]
+          set_ts = open(f"code/src/videos/{video}/set.tsx").read()
+          m = re.search(r"AUDIO[^=]*=\s*\{([^}]*)\}", set_ts, re.S)
+          if not m:
+              raise SystemExit("AUDIO block not found")
+          block = m.group(1)
+          files = []
+          for key in ("voice", "bed", "sfx"):
+              km = re.search(key + r":\s*'([^']*)'", block)
+              if km:
+                  files.append("code/public/" + km.group(1))
+          if files:
+              print("\n".join(files))
+          PY
+          COUNT=$(wc -l < audio_files.txt)
+          if [ "$COUNT" -eq 1 ]; then
+            AUDIO_SRC=$(cat audio_files.txt)
+            test -f "$AUDIO_SRC" || { echo "::error::missing audio file $AUDIO_SRC"; exit 1; }
+          elif [ "$COUNT" -gt 1 ]; then
+            INPUTS=""
+            while IFS= read -r f; do
+              test -f "$f" || { echo "::error::missing audio file $f"; exit 1; }
+              INPUTS="$INPUTS -i $f"
+            done < audio_files.txt
+            FILTER="[0:a][1:a]"
+            for i in $(seq 2 $((COUNT - 1))); do
+              FILTER="$FILTER[$i:a]"
+            done
+            FILTER="$FILTER amix=inputs=$COUNT:duration=longest:normalize=0[mixed]"
+            ffmpeg $INPUTS -filter_complex "$FILTER" -map "[mixed]" -c:a pcm_s16le -y mixed.wav
+            AUDIO_SRC=mixed.wav
+          fi
+          if [ -f "audio_files.txt" ] && [ "$(wc -l < audio_files.txt)" -gt 0 ]; then
+            ffmpeg -i video-only.mp4 -i "$AUDIO_SRC" -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart final.mp4
+          else
+            cp video-only.mp4 final.mp4
+          fi
+        env:
+          VIDEO: ${{ inputs.video }}
       - run: |
           # TOTAL below = frames actually rendered (expected_frames), so partial ranges verify too.
           CHUNKS='${{ needs.plan.outputs.chunks }}'

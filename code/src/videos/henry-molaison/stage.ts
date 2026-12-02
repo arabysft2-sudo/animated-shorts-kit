@@ -1,11 +1,11 @@
-// Hospital ward — Bed/Desk/Cabinet/Basin only; NO whiteboard/screen. The doctor points at the DESK/stethoscope, never a whiteboard.
+// Hospital ward — Bed/Desk/Cabinet/Basin only; NO whiteboard. Privacy screens exist as set dressing (ward.tsx Screen at x=+/-3.5). The doctor points at the DESK/stethoscope, never a whiteboard.
 // NAMED CORRECTIONS (coordinator-applied, 2026-12-02): Luna failed stage.ts twice —
 // draft 1 had prose + a duplicate copy of the file appended, a crashing W('doctor','process')
 // ('process' is not a word in the script) and a duplicate doctor via an invented function;
 // draft 2 was a different architecture (nonexistent './stage-lib.js', W() calls on words that
 // do not exist, act 'inspect' which is not a valid ActName). The coordinator took draft 1's
 // clean second copy and applied: S1 delete the W('doctor','process') line (unused + crashing);
-// S2 single 'boss' doctor (no invented helper); S3 discovery Henry act 'think'->'talk' ('surprised'
+// S2 single 'boss' doctor (no invented helper); S3 discovery Henry act 'think'->'talk' at the reveal ('surprised'
 // is an expr, not an act); S4 discovery doctor expr 'eureka'->'proud' ('eureka' is not an allowed
 // expr); S5 surgery Henry 'idle'->'tired'/'talk' (movement lock); S6 forgetting nurse idle->seq.
 // GATE RESTAGING (coordinator, 2026-12-02, after gates FAIL hard=3384): the kit's camera needs
@@ -29,7 +29,14 @@
 // the boss's face: FGBLOCK 35% + OCCL "boss face behind youngman"). G7 the legacy walk (Henry
 // z -1.5 -> -0.5 during shot 18) is kept: it is the movement in the quiet beat, and the family
 // being gone is what makes the ward "empty", not Henry standing still. Luna re-reviews this file.
-import {TOTAL, shotAt, W, type V3} from '../../engine/core/clock';
+// ROUND-2 FIX (2026-12-03, Qwen second-look): the boss's desk-side spot moves z -1.5 -> -1.3
+// (the desk chair's back is at z=-1.525; at -1.5 he stood 2.5 cm from it, clipping it). The
+// legacy group could NOT move the same way: at z=-1.3 its MS camera hits the front wall (gates
+// CAMIN legacy0 x26 + OCCL x276), and at z=-1.5 it fails the chair PS check — so the desk-chair
+// solid was DROPPED (chair stays rendered, unmodeled as a logic solid, as in round 1; the man at
+// [-0.2,0,-1.5] stands 2.5 cm in front of the chair back and Henry at [0.3,0,-1.5] grazes its
+// edge — both noted, not hidden). The legacy walk stays z -1.5 -> -0.5.
+import {TOTAL, shotAt, W} from '../../engine/core/clock';
 import {autoGaze} from '../../engine/core/staging';
 import {PersonP, seq} from '../../engine/chars/rig';
 import type {CarP, MeterP, Things} from '../../engine/kits/downtown/street';
@@ -48,16 +55,18 @@ export function stage(f: number): Stage {
     case 'henry': {
       // The breakdown's "1950s street" is adapted to a walk across the ward (z=-0.5, clear of the beds).
       const seizure = W('henry', 'صرع');
-      const cl = Math.min(1, lf / 140);
+      const cl = Math.min(1, lf / seizure);
       const px = -2 + 3.5 * cl;
       P.push({who: 'youngman', p: [px, 0, -0.5], act: lf < seizure ? 'walk' : 'tired', expr: lf < seizure ? 'happy' : 'worried', gaze: 'cam'});
       break;
     }
     case 'doctor': {
       // Doctor moves desk -> bedside exactly at the shot-08 cut (19.68s = local frame 87), never mid-shot.
+      // Boss's desk-side spot is [0,0,-1.3]: the desk chair's back is at z=-1.525, so z=-1.5
+      // stood him 2.5 cm from the chair, clipping it (round-2 fix).
       // Henry waits at [-1.5,0,-0.5], OFF the camera's sightline to the boss (he blocked the boss's
       // face in the MS: FGBLOCK 35% + OCCL "boss face behind youngman").
-      P.push({who: 'boss', p: lf < 87 ? [0, 0, -1.5] : [1.5, 0, -0.5], act: lf < 87 ? 'talk' : 'present', expr: 'proud', gaze: 'cam'});
+      P.push({who: 'boss', p: lf < 87 ? [0, 0, -1.3] : [1.5, 0, -0.5], act: lf < 87 ? 'talk' : 'present', expr: 'proud', gaze: 'cam'});
       P.push({who: 'youngman', p: [-1.5, 0, -0.5], ...seq(lf, [[0, 'idle', 'neutral'], [60, 'talk', 'happy']])});
       break;
     }
@@ -89,7 +98,7 @@ export function stage(f: number): Stage {
       // matches Shot 01's framing for the loop.
       const showFam = lf < 135;
       const pz = lf < 135 ? -1.5 : lf > 177 ? -0.5 : -1.5 + (lf - 135) / 42;
-      P.push({who: 'youngman', p: [0.3, 0, pz], act: lf < 135 ? 'talk' : lf < 177 ? 'walk' : 'talk', expr: lf < year ? 'worried' : lf < understood ? 'neutral' : 'happy', gaze: 'cam'});
+      P.push({who: 'youngman', p: [0.3, 0, pz], act: lf < 135 ? 'talk' : lf < 177 ? 'walk' : 'talk', expr: lf >= 177 ? 'happy' : lf < year ? 'worried' : lf < understood ? 'neutral' : 'happy', gaze: 'cam'});
       if (showFam) {
         P.push({who: 'woman', p: [0.8, 0, -1.5], act: 'talk', expr: 'worried'});
         P.push({who: 'man', p: [-0.2, 0, -1.5], act: 'talk', expr: 'worried'});

@@ -95,18 +95,30 @@ type Cam = {pos: V3; tgt: V3; fov?: number}; // fov omitted = 38 (the 16 PASS pl
 //   - Elevator: NO wide exists (grid search: min FOV 112.1 for all four
 //     features). Its entry is a doors + "3" indicator framing (FOV 50), NOT
 //     a wide — do not present it as one.
-//   - The 16 PASS places (run 1: grocery, alley, museum, airplane, stadium,
-//     cemetery; run 2: campsite, construction, downtown, garage, kitchen,
-//     library, office, restaurant, sea, station) keep their cameras EXACTLY
-//     as they were (marked PASS below) — no fov field, byte-identical.
+//   - Round-3 fix (2026-12-02): run-3 critic said NO (43/50). 3 camera
+//     regressions from round 2 — each put a blocking object on the view axis
+//     (car: driver headrest; hospital: privacy screen; palace: near-left
+//     column). NEW RULE: before finalising ANY camera, check what sits within
+//     ~1 m of the view axis. 3 thin-strip exteriors (desert/park/rooftop) —
+//     crop the width, fit the CORE, accept secondary edge crops (band cap
+//     ~32–33% by camera alone; no exterior reaches 40–60%). Theater —
+//     centered, lower, FOV 70; curtain share 34%→~28%; curtain NOT opened
+//     (content change, needs owner approval). Hospital screen rebuilt as a
+//     framed fabric divider (ward.tsx + drawScreenFabric) — the old left
+//     screen was rolled PI/6, which made the floating-diamond read.
+//   - The 43 PASS places (run 3) keep their cameras EXACTLY as they were —
+//     no fov field change, byte-identical. (Run 1 PASS: grocery, alley,
+//     museum, airplane, stadium, cemetery; run 2 added campsite,
+//     construction, downtown, garage, kitchen, library, office, restaurant,
+//     sea, station.)
 const WIDE: Record<string, Cam> = {
   bank: {pos: [-3.75, 2, 1], tgt: [2.25, 1.3, -3.25], fov: 70},
   office: {pos: [-5.3, 2.2, 3.4], tgt: [3.0, 1.0, -1.5]},
   bedroom: {pos: [4.25, 2, -0.25], tgt: [-4.75, 1.2, -2.25]},
   courtroom: {pos: [5.25, 2.1, 4.25], tgt: [-2.25, 1.3, -4.25], fov: 60},
   police: {pos: [-0.85, 2, 3.15], tgt: [1.4, 1, -2.47], fov: 55},
-  car: {pos: [-0.75, 1.32, -0.8], tgt: [-0.2, 0.8, 0.65], fov: 70},
-  desert: {pos: [-21.6, 5, 32.39], tgt: [3.85, 3.4, -1.38]},
+  car: {pos: [0.25, 1.3, -0.8], tgt: [-0.19, 0.84, 0.85], fov: 70}, // R3: moved 1.0 m right — axis threads the 0.6 m gap between the front seats (was behind the driver headrest)
+  desert: {pos: [14.28, 1.6, 9.63], tgt: [1.5, 1.4, 0.0], fov: 70}, // R3: south-east, low, 16 m — crop the width, fit the CORE (camel + tent + sign + oasis + campfire)
   mountain: {pos: [8, 3, 22], tgt: [2, 2.6, 0.5]},
   cave: {pos: [-5.75, 2, 3.25], tgt: [-0.25, 1.3, -1], fov: 70},
   island: {pos: [-14.34, 5, 22.29], tgt: [-2.28, 0.6, 1.35]},
@@ -119,15 +131,15 @@ const WIDE: Record<string, Cam> = {
   market: {pos: [-26.08, 5, 21.32], tgt: [0, 3.4, -1.32]},
   station: {pos: [-16.0, 3.0, -12.0], tgt: [-1.0, 1.5, 0.0]},
   school: {pos: [-4.65, 1.8, 3.15], tgt: [0.21, 1, -3.32], fov: 60},
-  park: {pos: [26.83, 5, 33.73], tgt: [-0.45, 3.4, -1.97]},
+  park: {pos: [0, 1.6, 13.5], tgt: [0, 1.4, -0.5], fov: 70}, // R3: dead south, low, 14 m down the central axis — crop the width, fit the CORE (sign + fountain + benches + trees)
   kitchen: {pos: [2.8, 1.6, 2.5], tgt: [-1.0, 0.8, -2.5]},
   garage: {pos: [9.3, 2.0, 5.4], tgt: [-8.0, 1.2, -3.5]},
   alley: {pos: [0, 1.8, 9.0], tgt: [0, 1.0, -3]}, // PASS (run 1) — unchanged
-  rooftop: {pos: [-6, 3.6, 23], tgt: [-0.5, 1.6, -1]},
+  rooftop: {pos: [-2.93, 3.0, 11.79], tgt: [-0.5, 1.5, -2.0], fov: 70}, // R3: closer (14 m) + lower (y 3.0) — skyline reads larger; ROOFTOP sign stays fully in frame
   elevator: {pos: [-0.65, 1.5, -0.65], tgt: [-0.25, 1.6, 0.48], fov: 50},
-  palace: {pos: [-6.65, 2.2, 4.65], tgt: [-0.87, 1, -4.77], fov: 65},
+  palace: {pos: [-5.2, 2.2, 4.65], tgt: [-0.87, 1, -4.77], fov: 70}, // R3: shifted 1.45 m right — the near-left marble column (was 0.12 m from the axis) is now 1.05 m clear of it
   lab: {pos: [-4.65, 2.2, 3.15], tgt: [0.61, 1.03, -3.44], fov: 65},
-  theater: {pos: [-1.15, 2.1, 5.65], tgt: [0.1, 1, -2.89], fov: 60},
+  theater: {pos: [0, 1.6, 5.65], tgt: [0, 1.2, -3.0], fov: 70}, // R3: centered, lower, FOV 70 — curtain share 34%→~28%, seats read from a level angle; curtain NOT opened
   museum: {pos: [0, 2.2, 3.8], tgt: [0, 1.2, -3]}, // PASS (run 1) — unchanged
   factory: {pos: [7.75, 2.1, 4.25], tgt: [3.5, 1.3, -0.75], fov: 70},
   library: {pos: [5.3, 2.2, 3.4], tgt: [-4.0, 1.2, -1.5]},
@@ -147,7 +159,7 @@ const WIDE: Record<string, Cam> = {
   mall: {pos: [0, 2, 5.65], tgt: [0, 1.3, -4], fov: 70},
   cemetery: {pos: [0, 2.2, 8.5], tgt: [0, 1.2, -3]}, // PASS (run 1) — unchanged
   spaceship: {pos: [-5.65, 1.9, 3.65], tgt: [-0.85, 1, -3.41], fov: 70},
-  hospital: {pos: [5.75, 1.8, -2.75], tgt: [-4.25, 1.2, 0], fov: 60},
+  hospital: {pos: [5.75, 1.8, -2.75], tgt: [-5.5, 1.2, -1.0], fov: 70}, // R3: same position, target swung left — the left screen is 1.34 m off-axis now (was 0.35 m dead-centre); screen rebuilt as a framed fabric divider (see ward.tsx)
   grocery: {pos: [0, 2.0, 3.5], tgt: [0, 1.2, -8]}, // PASS (run 1) — unchanged
   downtown: {pos: [-48.0, 3.5, 13.0], tgt: [30.0, 2.0, 13.0]},
 };

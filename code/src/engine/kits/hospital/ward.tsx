@@ -1,7 +1,7 @@
 import React, {useMemo} from 'react';
 import * as THREE from 'three';
 import {lookToon} from '../../look/look';
-import {drawWood, drawWallpaper, drawPlaque, drawClock, drawDay} from '../../look/draw';
+import {drawWood, drawWallpaper, drawPlaque, drawClock, drawDay, drawScreenFabric} from '../../look/draw';
 import {V, type V3} from '../../core/clock';
 import {Bed, Desk, Cabinet, Basin} from './furniture';
 
@@ -25,6 +25,7 @@ const useMats = () => useMemo(() => {
     wood: wd('#a86f3e', {planks: 4, seed: 1}),
     woodD: wd('#6e3b22', {planks: 3, seed: 2}),
     cream: toon({color: '#f4ecd2'}),
+    screen: toon({map: drawScreenFabric()}),
     sheet: toon({color: '#fdf9f6'}),
     blanket: toon({color: '#2f6f73'}),
     red: toon({color: '#c8432a'}),
@@ -59,6 +60,23 @@ const Win: React.FC<{m: Mats; rx: number}> = ({m, rx}) => (
   </group>
 );
 
+// Privacy screen, rebuilt as a real room divider: woven fabric panel in an
+// iron frame — two upright posts, top + bottom rails, and splayed feet so it
+// stands on the floor instead of floating. The old build was a bare cream
+// plane, and the left one was rolled PI/6, so its corners dipped below the
+// floor and poked above the rail — it read as a floating white diamond.
+const Screen: React.FC<{m: Mats; x: number}> = ({m, x}) => (
+  <group position={[x, 0, 0]}>
+    <M g={plane} m={m.screen} p={[0, 1.05, 0]} s={[1.9, 1.8, 1]} r={[0, PI / 2, 0]} />
+    <Tb a={[0, 0, -0.95]} b={[0, 1.95, -0.95]} m={m.iron} sq />
+    <Tb a={[0, 0, 0.95]} b={[0, 1.95, 0.95]} m={m.iron} sq />
+    <Tb a={[0, 1.95, -0.95]} b={[0, 1.95, 0.95]} m={m.iron} sq />
+    <Tb a={[0, 0.15, -0.95]} b={[0, 0.15, 0.95]} m={m.iron} sq />
+    <Tb a={[-0.3, 0.012, -0.95]} b={[0.3, 0.012, -0.95]} m={m.iron} sq />
+    <Tb a={[-0.3, 0.012, 0.95]} b={[0.3, 0.012, 0.95]} m={m.iron} sq />
+  </group>
+);
+
 export const Hospital: React.FC<{m: Mats; f?: number}> = ({m}) => (
   <group>
     <M g={plane} m={m.floor} p={[0, 0, 0]} s={[12, 6, 1]} r={[-PI / 2, 0, 0]} />
@@ -76,10 +94,8 @@ export const Hospital: React.FC<{m: Mats; f?: number}> = ({m}) => (
     {[-2, 0, 2].map(z => (
       <group key={'s' + z} position={[-5.94, 0, z]}><Win m={m} rx={PI / 2} /></group>
     ))}
-    <Tb a={[3.5, 1.95, -0.95]} b={[3.5, 1.95, 0.95]} m={m.iron} sq />
-    <M g={plane} m={m.cream} p={[3.5, 0.95, 0]} s={[1.9, 1.9, 1]} r={[0, PI / 2, 0]} />
-    <Tb a={[-3.5, 1.95, -0.95]} b={[-3.5, 1.95, 0.95]} m={m.iron} sq />
-    <M g={plane} m={m.cream} p={[-3.5, 0.95, 0]} s={[1.9, 1.9, 1]} r={[0, PI / 2, PI / 6]} />
+    <Screen m={m} x={3.5} />
+    <Screen m={m} x={-3.5} />
     <M g={circ} m={m.clock} p={[0, 2.9, -2.94]} s={[0.3, 0.3, 1]} sh={false} rc={false} />
     <M m={m.sign} p={[0, 2.9, 2.94]} s={[2.4, 0.9, 0.05]} sh={false} rc={false} />
     <Bed m={m} p={[-3.5, 0, -2.0]} ry={0} />

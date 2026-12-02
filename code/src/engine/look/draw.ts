@@ -302,6 +302,23 @@ export function drawPlaque(lines: [string, number, string?][], o: {w?: number; h
   for (const [t, wt, col] of lines) { const lh = (H * wt) / tot; let fs = lh * 0.86; g.font = `900 ${fs}px ${FONT}`; while (g.measureText(t).width > w * 0.82 && fs > 6) { fs *= 0.95; g.font = `900 ${fs}px ${FONT}`; } g.fillStyle = col ?? INK; g.fillText(t, w / 2, y + lh / 2 + 2); y += lh; }
   return tex(c);
 }
+export function drawScreenFabric() { // woven privacy-screen fabric: pale sage weave, diamond lattice, hemmed border band
+  const [c, g] = mk(256, 256), rnd = R(17);
+  g.fillStyle = '#dde7da'; g.fillRect(0, 0, 256, 256);
+  // weave: fine horizontal + vertical threads
+  for (let i = 0; i < 256; i += 4) { g.fillStyle = 'rgba(96,122,102,.14)'; g.fillRect(i, 0, 1.5, 256); g.fillRect(0, i, 256, 1.5); }
+  // diamond lattice
+  g.strokeStyle = 'rgba(84,110,92,.35)'; g.lineWidth = 3;
+  for (let k = -8; k < 17; k++) { g.beginPath(); g.moveTo(k * 32, 0); g.lineTo(k * 32 + 256, 256); g.stroke(); g.beginPath(); g.moveTo(k * 32, 0); g.lineTo(k * 32 - 256, 256); g.stroke(); }
+  // dots at the lattice crossings
+  g.fillStyle = 'rgba(84,110,92,.5)';
+  for (let x = 16; x < 256; x += 32) for (let y = 16; y < 256; y += 32) { g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); }
+  speck(g, 256, 256, 500, 0.08, rnd, 3);
+  // darker border band so the panel reads as hemmed fabric, not a blank plane
+  g.strokeStyle = '#5d7a66'; g.lineWidth = 14; g.strokeRect(7, 7, 242, 242);
+  g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 3; g.strokeRect(18, 18, 220, 220);
+  return rep(tex(c));
+}
 export function drawChalk() { const [c, g] = mk(512, 384), rnd = R(6); g.fillStyle = '#2d4036'; g.fillRect(0, 0, 512, 384); speck(g, 512, 384, 900, 0.1, rnd, 5, '255,255,255');
   g.lineWidth = 18; g.strokeStyle = '#8a5a30'; g.strokeRect(9, 9, 494, 366); g.fillStyle = '#f4f1e6'; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.font = `900 52px ${FONT}`; g.fillText("TODAY'S SPECIALS", 256, 62); g.font = `900 40px ${FONT}`; g.textAlign = 'left';

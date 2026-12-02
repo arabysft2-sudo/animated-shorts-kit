@@ -15,6 +15,13 @@ export const HAND52: Record<string, {
   pants?: string;
   shoe?: string;
   hair?: string;
+  hairStyle?: string;
+  dots?: string;
+  satchel?: boolean;
+  satchelCol?: string;
+  skirt?: boolean;
+  openShirt?: boolean;
+  noApron?: boolean;
   wide?: number;
   notes?: readonly string[];
 }> = {
@@ -93,11 +100,13 @@ export const HAND52: Record<string, {
   },
 
   br_guy: {
+    openShirt: true, // D: red flannel shirt shows through the open suit front.
     notes: ["dark backpack strap"],
   },
 
   br_lena: {
     wide: 0.82, // _doc: approximate torso W, not a measured JSON value.
+    hairStyle: "ponytail", // F: _doc prose says ponytail; spec hair.style "long" maps to wave.
     notes: ["darker jumper stripe"],
   },
 
@@ -127,6 +136,7 @@ export const HAND52: Record<string, {
 
   dotty: {
     pants: "#f2c63a", // JSON blouse swatch: _doc identifies one yellow dress.
+    dots: "#f4f1ec", // I: white polka dots (prose-only).
     notes: ["white polka dots"],
   },
 
@@ -151,6 +161,7 @@ export const HAND52: Record<string, {
   greta: {
     hatCol: "#b8434e", // hat.crown; dots are a pattern, not a separate band.
     pants: "#634e46", // DEFAULT: shared PALETTE.pelvis
+    dots: "#e9dcc0", // H: headscarf dots (accent cream on red scarf; spec hat.dots true).
     notes: ["GAP: _doc says “long brown skirt”; no skirt swatch."],
   },
 
@@ -169,11 +180,13 @@ export const HAND52: Record<string, {
 
   mara: {
     pants: "#634e46", // DEFAULT: shared PALETTE.pelvis
+    noApron: true, // B: 'apron' layer #efe2c4 is cream on a cream blouse — invisible; audit passed her without it.
     notes: ["GAP: _doc refers to lab/body/specs/baker.json; it gives no skirt colour word or swatch."],
   },
 
   nurse: {
     pants: "#9cc3e0", // JSON blouse swatch: _doc identifies the dress as pale blue and the apron as white.
+    second: "#f6f2ee", // B: white collar (apron colour); blouse is #9cc3e0.
     notes: ["white collar"],
   },
 
@@ -195,6 +208,8 @@ export const HAND52: Record<string, {
   postman: {
     hatCol: "#6f6a72",  // hat.crown
     hatBand: "#2f2b36", // hat.band
+    satchel: true, // J: brown leather satchel at the hip (prose-only).
+    satchelCol: "#8a5a34", // J: pocket layer brown.
     notes: ["brass buttons"],
   },
 
@@ -209,8 +224,9 @@ export const HAND52: Record<string, {
   },
 
   ruby: {
-    pants: "#634e46", // DEFAULT: shared PALETTE.pelvis
-    notes: ["GAP: _doc says “long mustard skirt”; no skirt swatch."],
+    pants: "#c9a227", // J: warm mustard for the long mustard skirt (prose-only; was default pelvis #634e46).
+    skirt: true, // J: paint the skirt in pants (mustard) instead of the teal dress colour.
+    notes: ["long mustard skirt — hand mustard #c9a227 (prose-only, no skirt swatch)"],
   },
 
   s4_big: {
@@ -226,11 +242,13 @@ export const HAND52: Record<string, {
   s4_diver1: {
     hatCol: "#c79a3e",  // hat.shell
     hatBand: "#7e5d22", // hat.trim
+    noApron: true, // B: 'apron' layer is the diving-suit front panel, not a bib apron; audit passed him without it.
   },
 
   s4_diver2: {
     hatCol: "#c4693a",  // hat.shell
     hatBand: "#7a3f22", // hat.trim
+    noApron: true, // B: 'apron' layer is the diving-suit front panel, not a bib apron; audit passed him without it.
   },
 
   s4_lt: {
@@ -253,6 +271,10 @@ export const HAND52: Record<string, {
   s4_smuggler: {
     hatCol: "#6c6a66",  // hat.crown
     hatBand: "#4e4c49", // hat.band
+  },
+
+  s4_wire: {
+    noApron: true, // B: 'apron' layer is the jumpsuit front panel, not a bib apron; audit passed him without it.
   },
 
   teen: {

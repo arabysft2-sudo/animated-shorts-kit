@@ -1,0 +1,181 @@
+name: Render Short
+
+permissions:
+  contents: read
+
+on:
+  workflow_dispatch:
+    inputs:
+      video:
+        description: 'Video id under code/src/videos/'
+        required: true
+        default: '01_example'
+      frames:
+        description: 'Frame range e.g. 0-149; empty = full video'
+        required: false
+        default: ''
+      max_chunks:
+        description: 'Parallel chunks (max 20)'
+        required: true
+        default: '20'
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      chunks: ${{ steps.split.outputs.chunks }}
+      total_frames: ${{ steps.split.outputs.total_frames }}
+      expected_frames: ${{ steps.split.outputs.expected_frames }}
+      chunk_count: ${{ steps.split.outputs.chunk_count }}
+      expect_audio: ${{ steps.split.outputs.expect_audio }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - id: check
+        run: |
+          V="${{ inputs.video }}"
+          test -d "code/src/videos/$V" || { echo "missing video dir: code/src/videos/$V" >&2; exit 1; }
+          test -f "code/src/videos/$V/timeline.ts" || { echo "missing timeline.ts" >&2; exit 1; }
+      - id: split
+        run: |
+          python3 - <<'PY'
+          import json, math, os, re
+          video = os.environ["VIDEO"]
+          frames_in = os.environ.get("FRAMES", "")
+          max_chunks = max(1, min(20, int(os.environ.get("MAX_CHUNKS", "20"))))
+          timeline = open(f"code/src/videos/{video}/timeline.ts").read()
+          m = re.search(r"VOICE_END\s*=\s*([0-9.]+)", timeline)
+          if not m:
+              raise SystemExit("VOICE_END not found")
+          total = math.ceil(float(m.group(1)) * 30)
+          if frames_in.strip():
+              a, b = frames_in.split("-")
+              start, end = int(a), int(b)
+          else:
+              start, end = 0, total - 1
+          if end > total - 1:
+              end = total - 1
+          if start < 0:
+              start = 0
+          n = min(max_chunks, end - start + 1)
+          size = math.ceil((end - start + 1) / n)
+          chunks = []
+          for i in range(n):
+              s = start + i * size
+              e = min(start + (i + 1) * size - 1, end)
+              if s > end:
+                  break
+              chunks.append({"index": i, "start": s, "end": e})
+          set_ts = open(f"code/src/videos/{video}/set.tsx").read()
+          audio = "false" if ("voice: null" in set_ts and "bed: null" in set_ts) else "true"
+          with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
+              fh.write(f"chunks={json.dumps(chunks)}\n")
+              fh.write(f"total_frames={total}\n")
+              fh.write(f"expected_frames={end - start + 1}\n")
+              fh.write(f"chunk_count={len(chunks)}\n")
+              fh.write(f"expect_audio={audio}\n")
+          PY
+        env:
+          VIDEO: ${{ inputs.video }}
+          FRAMES: ${{ inputs.frames }}
+          MAX_CHUNKS: ${{ inputs.max_chunks }}
+
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm ci
+        working-directory: code
+      - run: npx tsx --tsconfig src/videos/${{ inputs.video }}/tsconfig.json src/engine/check/gates.ts
+        working-directory: code
+        env:
+          VIDEO: ${{ inputs.video }}
+
+  render:
+    needs: [plan, gates]
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        chunk: ${{ fromJSON(needs.plan.outputs.chunks) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm ci
+        working-directory: code
+      - run: npx remotion browser ensure
+        working-directory: code
+      - run: npx remotion render src/index.ts Video out/chunk-${{ matrix.chunk.index }}.mp4 --frames=${{ matrix.chunk.start }}-${{ matrix.chunk.end }} --codec h264 --crf 16 --image-format jpeg --jpeg-quality 92 --gl swangle --concurrency 2
+        working-directory: code
+        env:
+          VIDEO: ${{ inputs.video }}
+          REMOTION_LOOK: full
+      - uses: actions/upload-artifact@v4
+        with:
+          name: render-shard-${{ matrix.chunk.index }}
+          path: code/out/chunk-${{ matrix.chunk.index }}.mp4
+          if-no-files-found: error
+
+  assemble:
+    needs: [plan, render]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: render-shard-*
+          merge-multiple: true
+          path: shards
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg imagemagick fonts-dejavu-core
+      - run: |
+          CHUNKS='${{ needs.plan.outputs.chunks }}'
+          COUNT=$(python3 -c "import json,sys; print(len(json.loads(sys.argv[1])))" "$CHUNKS")
+          for i in $(seq 0 $((COUNT - 1))); do
+            test -s "shards/chunk-$i.mp4" || { echo "::error::missing shards/chunk-$i.mp4"; exit 1; }
+          done
+          cd shards
+          rm -f list.txt
+          for i in $(seq 0 $((COUNT - 1))); do
+            echo "file 'chunk-$i.mp4'" >> list.txt
+          done
+          ffmpeg -f concat -safe 0 -i list.txt -c copy -movflags +faststart ../final.mp4
+      - run: |
+          # TOTAL below = frames actually rendered (expected_frames), so partial ranges verify too.
+          CHUNKS='${{ needs.plan.outputs.chunks }}'
+          TOTAL=${{ needs.plan.outputs.expected_frames }}
+          EXPECT=${{ needs.plan.outputs.expect_audio }}
+          W=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 final.mp4)
+          H=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 final.mp4)
+          R=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 final.mp4)
+          N=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of csv=p=0 final.mp4)
+          D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 final.mp4)
+          [ "$W" = "1080" ] || { echo "::error::width $W"; exit 1; }
+          [ "$H" = "1920" ] || { echo "::error::height $H"; exit 1; }
+          [ "$R" = "30/1" ] || { echo "::error::fps $R"; exit 1; }
+          [ "$N" = "$TOTAL" ] || { echo "::error::frames $N"; exit 1; }
+          python3 -c "assert abs($D - $TOTAL/30) < 0.5" || { echo "::error::duration $D"; exit 1; }
+          A=$(ffprobe -v error -select_streams a -show_entries stream=index -of csv=p=0 final.mp4)
+          if [ "$EXPECT" = "true" ]; then
+            [ -n "$A" ] || { echo "::error::no audio stream"; exit 1; }
+          else
+            [ -z "$A" ] || { echo "::error::unexpected audio"; exit 1; }
+            echo SILENT
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: final-short
+          path: final.mp4
+          if-no-files-found: error

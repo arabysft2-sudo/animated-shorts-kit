@@ -32,7 +32,7 @@ type HatKind = 'fedora' | 'cloche' | 'cap' | 'boater' | 'officer' | 'chef' | 'be
 type Outfit = 'suit' | 'vest' | 'overalls' | 'dress' | 'kid';
 export type Look = {
   skin: string; hair: string; hairStyle: HairStyle; hat?: HatKind; hatCol?: string; hatBand?: string;
-  outfit: Outfit; main: string; second: string; accent: string; pants?: string; apron?: boolean; dots?: string; lace?: boolean;
+  outfit: Outfit; main: string; second: string; accent: string; pants?: string; apron?: boolean; apronCol?: string; apronStripes?: string; scarf?: boolean; suspCol?: string; dots?: string; lace?: boolean; pom?: boolean; backwards?: boolean; satchel?: boolean; satchelCol?: string; skirt?: boolean; openShirt?: boolean;
   glasses?: boolean; mustache?: boolean; beard?: 'full' | 'stubble' | 'goatee' | 'walrus'; bigArms?: boolean; scale?: number; headK?: number; wide?: number; shoe?: string;
 };
 // 1930s Oklahoma cast, palette kept to the set's oranges / teals / creams
@@ -55,13 +55,13 @@ export const LOOKS: Record<Who, Look> = {
   // hair: MAPPED — hair.colour = "black"; hair.js COLOURS
   // hairStyle: MAPPED — hair.style = "bob"; hair style conversion table
   // outfit: MAPPED — no torso.outfit.trousers or trousers layer; torso.outfit.layers: ["blouse","jacket","pocket"]
-  // main: MAPPED — torso.outfit.layers[0].color = "#f4f1ec"; first torso layer
+  // main: MAPPED — torso.outfit.layers[1].color = "#6e727b"; outer garment for kit outfit
   // second: MAPPED — torso.outfit.layers[0].color = "#f4f1ec"; shirt/blouse layer
   // accent: MAPPED — torso.outfit.layers[1].buttonColor = "#2e3036"; torso trim priority
   // pants: DEFAULT — HAND52["blind2_ines"].pants = "#634e46"
   // wide: JSON — torso.body.W = 0.66
   // glasses: MAPPED — glasses.kind = "square"; presence only; one kit glasses painter
-  "blind2_ines": {skin: "#f2d6bd", hair: "#262027", hairStyle: "bob", outfit: "dress", main: "#f4f1ec", second: "#f4f1ec", accent: "#2e3036", pants: "#634e46", wide: 0.66, glasses: true},
+  "blind2_ines": {skin: "#f2d6bd", hair: "#262027", hairStyle: "bob", outfit: "dress", main: "#6e727b", second: "#f4f1ec", accent: "#2e3036", pants: "#634e46", wide: 0.66, glasses: true},
   // blind2_theo: MAPPED — blind2_theo.json file stem
   // skin: DEFAULT — no source skin; kit conversion skin
   // hair: MAPPED — hair.colour = "blond"; hair.js COLOURS
@@ -69,13 +69,14 @@ export const LOOKS: Record<Who, Look> = {
   // hat: MAPPED — hat.kind = "ballcap"; hat painter conversion table
   // hatCol: JSON — hat.crown = "#c8562e"
   // hatBand: JSON — hat.bill = "#a8431f"
+  // backwards: MAPPED — hat.backwards = true; backwards cap
   // outfit: MAPPED — jumper or vest layer; torso.outfit.layers: ["jumper"]
   // main: MAPPED — torso.outfit.layers[0].color = "#4f8a48"; outer garment for kit outfit
   // second: DEFAULT — kit standard shirt cream; no under-garment layer
   // accent: DEFAULT — kit standard gold trim; no trim colour in spec
   // pants: JSON — torso.outfit.trousers = "#33405e"
   // wide: JSON — torso.body.W = 0.95
-  "blind2_theo": {skin: "#f2d6bd", hair: "#d5b979", hairStyle: "part", hat: "cap", hatCol: "#c8562e", hatBand: "#a8431f", outfit: "vest", main: "#4f8a48", second: "#f4ead6", accent: "#d8b040", pants: "#33405e", wide: 0.95},
+  "blind2_theo": {skin: "#f2d6bd", hair: "#d5b979", hairStyle: "part", hat: "cap", hatCol: "#c8562e", hatBand: "#a8431f", backwards: true, outfit: "vest", main: "#4f8a48", second: "#f4ead6", accent: "#d8b040", pants: "#33405e", wide: 0.95},
   // blind3_felix: MAPPED — blind3_felix.json file stem
   // skin: DEFAULT — no source skin; kit conversion skin
   // hair: MAPPED — hair.colour = "dark"; hair.js COLOURS
@@ -94,12 +95,12 @@ export const LOOKS: Record<Who, Look> = {
   // hair: MAPPED — hair.colour = "white"; hair.js COLOURS
   // hairStyle: MAPPED — hair.style = "bun"; hair style conversion table
   // outfit: MAPPED — no torso.outfit.trousers or trousers layer; torso.outfit.layers: ["blouse","jacket","pocket"]
-  // main: MAPPED — torso.outfit.layers[0].color = "#f4eeec"; first torso layer
+  // main: MAPPED — torso.outfit.layers[1].color = "#7a4a9e"; outer garment for kit outfit
   // second: MAPPED — torso.outfit.layers[0].color = "#f4eeec"; shirt/blouse layer
   // accent: MAPPED — torso.outfit.layers[1].buttonColor = "#3f2552"; torso trim priority
   // pants: DEFAULT — HAND52["blind3_nora"].pants = "#634e46"
   // wide: JSON — torso.body.W = 0.78
-  "blind3_nora": {skin: "#f2d6bd", hair: "#f2ece5", hairStyle: "bun", outfit: "dress", main: "#f4eeec", second: "#f4eeec", accent: "#3f2552", pants: "#634e46", wide: 0.78},
+  "blind3_nora": {skin: "#f2d6bd", hair: "#f2ece5", hairStyle: "bun", outfit: "dress", main: "#7a4a9e", second: "#f4eeec", accent: "#3f2552", pants: "#634e46", wide: 0.78},
   // blind3_okafor: MAPPED — blind3_okafor.json file stem
   // skin: DEFAULT — no source skin; kit conversion skin
   // hair: MAPPED — hair.colour = "black"; hair.js COLOURS
@@ -123,10 +124,12 @@ export const LOOKS: Record<Who, Look> = {
   // main: MAPPED — torso.outfit.layers[0].color = "#f0c93c"; first torso layer
   // second: MAPPED — torso.outfit.layers[0].color = "#f0c93c"; shirt/blouse layer
   // accent: DEFAULT — kit standard gold trim; no trim colour in spec
+  // apron: MAPPED — apron torso layer present
+  // apronCol: MAPPED — torso.outfit.layers[1].color = "#cf3b32"; apron layer colour
   // pants: DEFAULT — HAND52["blind4_rosa"].pants = "#f0c93c"
   // wide: JSON — torso.body.W = 0.96
   // glasses: MAPPED — glasses.kind = "round"; presence only; one kit glasses painter
-  "blind4_rosa": {skin: "#f2d6bd", hair: "#807872", hairStyle: "wave", outfit: "dress", main: "#f0c93c", second: "#f0c93c", accent: "#d8b040", pants: "#f0c93c", wide: 0.96, glasses: true},
+  "blind4_rosa": {skin: "#f2d6bd", hair: "#807872", hairStyle: "wave", outfit: "dress", main: "#f0c93c", second: "#f0c93c", accent: "#d8b040", apron: true, apronCol: "#cf3b32", pants: "#f0c93c", wide: 0.96, glasses: true},
   // blind4_sam: MAPPED — blind4_sam.json file stem
   // skin: DEFAULT — no source skin; kit conversion skin
   // hair: MAPPED — hair.colour = "black"; hair.js COLOURS
@@ -169,13 +172,13 @@ export const LOOKS: Record<Who, Look> = {
   // hair: JSON — hair.colour = "#b9a0d8"
   // hairStyle: MAPPED — hair.style = "bun"; hair style conversion table
   // outfit: MAPPED — no torso.outfit.trousers or trousers layer; torso.outfit.layers: ["blouse","jacket","pocket"]
-  // main: MAPPED — torso.outfit.layers[0].color = "#f4eeec"; first torso layer
+  // main: MAPPED — torso.outfit.layers[1].color = "#4f8a4a"; outer garment for kit outfit
   // second: MAPPED — torso.outfit.layers[0].color = "#f4eeec"; shirt/blouse layer
   // accent: MAPPED — torso.outfit.layers[1].buttonColor = "#2c5228"; torso trim priority
   // pants: DEFAULT — HAND52["blind6_bea"].pants = "#634e46"
   // wide: JSON — torso.body.W = 0.62
   // glasses: MAPPED — glasses.kind = "square"; presence only; one kit glasses painter
-  "blind6_bea": {skin: "#f2d6bd", hair: "#b9a0d8", hairStyle: "bun", outfit: "dress", main: "#f4eeec", second: "#f4eeec", accent: "#2c5228", pants: "#634e46", wide: 0.62, glasses: true},
+  "blind6_bea": {skin: "#f2d6bd", hair: "#b9a0d8", hairStyle: "bun", outfit: "dress", main: "#4f8a4a", second: "#f4eeec", accent: "#2c5228", pants: "#634e46", wide: 0.62, glasses: true},
   // blind6_otto: MAPPED — blind6_otto.json file stem
   // skin: DEFAULT — no source skin; kit conversion skin
   // hair: MAPPED — hair.colour = "black"; hair.js COLOURS
@@ -186,10 +189,13 @@ export const LOOKS: Record<Who, Look> = {
   // main: MAPPED — torso.outfit.layers[0].color = "#f6f2ee"; outer garment for kit outfit
   // second: DEFAULT — kit standard shirt cream; no under-garment layer
   // accent: MAPPED — torso.outfit.layers[1].color = "#c9c3bc"; torso trim priority
+  // apron: MAPPED — apron torso layer present
+  // apronCol: MAPPED — torso.outfit.layers[3].color = "#c8423a"; apron layer colour
+  // apronStripes: MAPPED — torso.outfit.layers[3].pattern.color = "#f4eee6"; apron pattern colour
   // pants: JSON — torso.outfit.trousers = "#3b3a44"
   // wide: JSON — torso.body.W = 0.98
   // mustache: MAPPED — facialHair.kind = "handlebar"; single kit mustache painter
-  "blind6_otto": {skin: "#f2d6bd", hair: "#262027", hairStyle: "part", hat: "chef", hatCol: "#f4f0ec", outfit: "vest", main: "#f6f2ee", second: "#f4ead6", accent: "#c9c3bc", pants: "#3b3a44", wide: 0.98, mustache: true},
+  "blind6_otto": {skin: "#f2d6bd", hair: "#262027", hairStyle: "part", hat: "chef", hatCol: "#f4f0ec", outfit: "vest", main: "#f6f2ee", second: "#f4ead6", accent: "#c9c3bc", apron: true, apronCol: "#c8423a", apronStripes: "#f4eee6", pants: "#3b3a44", wide: 0.98, mustache: true},
   // blind_dot: MAPPED — blind_dot.json file stem
   // skin: DEFAULT — no source skin; kit conversion skin
   // hair: MAPPED — hair.colour = "red"; hair.js COLOURS
@@ -252,19 +258,21 @@ export const LOOKS: Record<Who, Look> = {
   // accent: DEFAULT — kit standard gold trim; no trim colour in spec
   // pants: JSON — torso.outfit.trousers = "#33303a"
   // wide: JSON — torso.body.W = 0.82
+  // openShirt: PROSE — HAND52["br_guy"].openShirt = true
   // beard: JSON — facialHair.kind = "stubble"
-  "br_guy": {skin: "#f2d6bd", hair: "#563727", hairStyle: "wave", outfit: "suit", main: "#2c3a5c", second: "#9a3b2c", accent: "#d8b040", pants: "#33303a", wide: 0.82, beard: "stubble"},
+  "br_guy": {skin: "#f2d6bd", hair: "#563727", hairStyle: "wave", outfit: "suit", main: "#2c3a5c", second: "#9a3b2c", accent: "#d8b040", pants: "#33303a", wide: 0.82, openShirt: true, beard: "stubble"},
   // br_lena: MAPPED — br_lena.json file stem
   // skin: DEFAULT — no source skin; kit conversion skin
   // hair: MAPPED — hair.colour = "ginger"; hair.js COLOURS
-  // hairStyle: MAPPED — hair.style = "long"; hair style conversion table
+  // hairStyle: PROSE — HAND52["br_lena"].hairStyle = "ponytail"
   // outfit: MAPPED — jumper or vest layer; torso.outfit.layers: ["jumper","scarf"]
   // main: MAPPED — torso.outfit.layers[0].color = "#a33a5e"; outer garment for kit outfit
   // second: DEFAULT — kit standard shirt cream; no under-garment layer
   // accent: MAPPED — torso.outfit.layers[1].color = "#2f3542"; torso trim priority
+  // scarf: MAPPED — scarf torso layer present
   // pants: JSON — torso.outfit.trousers = "#3f5a86"
   // wide: PROSE — HAND52["br_lena"].wide = 0.82
-  "br_lena": {skin: "#f2d6bd", hair: "#b0582c", hairStyle: "wave", outfit: "vest", main: "#a33a5e", second: "#f4ead6", accent: "#2f3542", pants: "#3f5a86", wide: 0.82},
+  "br_lena": {skin: "#f2d6bd", hair: "#b0582c", hairStyle: "ponytail", outfit: "vest", main: "#a33a5e", second: "#f4ead6", accent: "#2f3542", scarf: true, pants: "#3f5a86", wide: 0.82},
   // br_maya: MAPPED — br_maya.json file stem
   // skin: DEFAULT — no source skin; kit conversion skin
   // hair: MAPPED — hair.colour = "black"; hair.js COLOURS
@@ -307,13 +315,13 @@ export const LOOKS: Record<Who, Look> = {
   // hair: MAPPED — hair.colour = "dark"; hair.js COLOURS
   // hairStyle: MAPPED — hair.style = "curly"; hair style conversion table
   // outfit: MAPPED — no torso.outfit.trousers or trousers layer; torso.outfit.layers: ["blouse","jacket","pocket"]
-  // main: MAPPED — torso.outfit.layers[0].color = "#9a979c"; first torso layer
+  // main: MAPPED — torso.outfit.layers[1].color = "#7a2a3c"; outer garment for kit outfit
   // second: MAPPED — torso.outfit.layers[0].color = "#9a979c"; shirt/blouse layer
   // accent: MAPPED — torso.outfit.layers[1].buttonColor = "#4a1824"; torso trim priority
   // pants: DEFAULT — HAND52["br_w3"].pants = "#634e46"
   // wide: JSON — torso.body.W = 0.94
   // glasses: MAPPED — glasses.kind = "round"; presence only; one kit glasses painter
-  "br_w3": {skin: "#f2d6bd", hair: "#2e2429", hairStyle: "wave", outfit: "dress", main: "#9a979c", second: "#9a979c", accent: "#4a1824", pants: "#634e46", wide: 0.94, glasses: true},
+  "br_w3": {skin: "#f2d6bd", hair: "#2e2429", hairStyle: "wave", outfit: "dress", main: "#7a2a3c", second: "#9a979c", accent: "#4a1824", pants: "#634e46", wide: 0.94, glasses: true},
   // br_w4: MAPPED — br_w4.json file stem
   // skin: DEFAULT — no source skin; kit conversion skin
   // hair: MAPPED — hair.colour = "black"; hair.js COLOURS
@@ -325,11 +333,12 @@ export const LOOKS: Record<Who, Look> = {
   // main: MAPPED — torso.outfit.layers[0].color = "#3d6386"; outer garment for kit outfit
   // second: DEFAULT — kit standard shirt cream; no under-garment layer
   // accent: DEFAULT — kit standard gold trim; no trim colour in spec
+  // suspCol: MAPPED — torso.outfit.layers[2].color = "#2a2a30"; suspenders layer colour
   // pants: JSON — torso.outfit.trousers = "#2e2c34"
   // wide: JSON — torso.body.W = 0.78
   // glasses: MAPPED — glasses.kind = "square"; presence only; one kit glasses painter
   // beard: JSON — facialHair.kind = "stubble"
-  "br_w4": {skin: "#f2d6bd", hair: "#262027", hairStyle: "part", hat: "cap", hatCol: "#34363e", hatBand: "#26272d", outfit: "vest", main: "#3d6386", second: "#f4ead6", accent: "#d8b040", pants: "#2e2c34", wide: 0.78, glasses: true, beard: "stubble"},
+  "br_w4": {skin: "#f2d6bd", hair: "#262027", hairStyle: "part", hat: "cap", hatCol: "#34363e", hatBand: "#26272d", outfit: "vest", main: "#3d6386", second: "#f4ead6", accent: "#d8b040", suspCol: "#2a2a30", pants: "#2e2c34", wide: 0.78, glasses: true, beard: "stubble"},
   // chef: MAPPED — chef.json file stem
   // skin: DEFAULT — no source skin; kit conversion skin
   // hair: MAPPED — hair.colour = "black"; hair.js COLOURS
@@ -340,10 +349,11 @@ export const LOOKS: Record<Who, Look> = {
   // main: MAPPED — torso.outfit.layers[0].color = "#f6f2ee"; outer garment for kit outfit
   // second: DEFAULT — kit standard shirt cream; no under-garment layer
   // accent: MAPPED — torso.outfit.layers[3].color = "#c23a32"; torso trim priority
+  // scarf: MAPPED — scarf torso layer present
   // pants: JSON — torso.outfit.trousers = "#3b3a44"
   // wide: JSON — torso.body.W = 0.98
   // beard: JSON — facialHair.kind = "full"
-  "chef": {skin: "#f2d6bd", hair: "#262027", hairStyle: "part", hat: "chef", hatCol: "#f4f0ec", outfit: "vest", main: "#f6f2ee", second: "#f4ead6", accent: "#c23a32", pants: "#3b3a44", wide: 0.98, beard: "full"},
+  "chef": {skin: "#f2d6bd", hair: "#262027", hairStyle: "part", hat: "chef", hatCol: "#f4f0ec", outfit: "vest", main: "#f6f2ee", second: "#f4ead6", accent: "#c23a32", scarf: true, pants: "#3b3a44", wide: 0.98, beard: "full"},
   // docs4_rider: MAPPED — docs4_rider.json file stem
   // skin: DEFAULT — no source skin; kit conversion skin
   // hair: MAPPED — hair.colour = "ginger"; hair.js COLOURS
@@ -367,7 +377,10 @@ export const LOOKS: Record<Who, Look> = {
   // second: MAPPED — torso.outfit.layers[0].color = "#f2c63a"; shirt/blouse layer
   // accent: MAPPED — torso.outfit.layers[1].buckle = "#c23a32"; torso trim priority
   // pants: DEFAULT — HAND52["dotty"].pants = "#f2c63a"
-  "dotty": {skin: "#f2d6bd", hair: "#563727", hairStyle: "pigtails", outfit: "dress", main: "#f2c63a", second: "#f2c63a", accent: "#c23a32", pants: "#f2c63a"},
+  // dots: PROSE — HAND52["dotty"].dots = "#f4f1ec"
+  // scale: MAPPED — torso.body.build = "kid"; kit kid scale
+  // headK: MAPPED — torso.body.build = "kid"; kit kid headK
+  "dotty": {skin: "#f2d6bd", hair: "#563727", hairStyle: "pigtails", outfit: "dress", main: "#f2c63a", second: "#f2c63a", accent: "#c23a32", pants: "#f2c63a", dots: "#f4f1ec", scale: 0.64, headK: 1.12},
   // engineer: MAPPED — engineer.json file stem
   // skin: DEFAULT — no source skin; kit conversion skin
   // hair: DEFAULT — HAND52["engineer"].hair = "#2a1f1a"
@@ -392,10 +405,11 @@ export const LOOKS: Record<Who, Look> = {
   // main: MAPPED — torso.outfit.layers[0].color = "#b8403a"; first torso layer
   // second: MAPPED — torso.outfit.layers[0].color = "#b8403a"; shirt/blouse layer
   // accent: DEFAULT — kit standard gold trim; no trim colour in spec
+  // suspCol: MAPPED — torso.outfit.layers[1].color = "#6b4a33"; suspenders layer colour
   // pants: JSON — torso.outfit.trousers = "#4a5a7a"
   // wide: JSON — torso.body.W = 0.82
   // beard: JSON — facialHair.kind = "goatee"
-  "farmer": {skin: "#f2d6bd", hair: "#807872", hairStyle: "bob", hat: "boater", hatCol: "#ddc279", hatBand: "#3d2f45", outfit: "vest", main: "#b8403a", second: "#b8403a", accent: "#d8b040", pants: "#4a5a7a", wide: 0.82, beard: "goatee"},
+  "farmer": {skin: "#f2d6bd", hair: "#807872", hairStyle: "bob", hat: "boater", hatCol: "#ddc279", hatBand: "#3d2f45", outfit: "vest", main: "#b8403a", second: "#b8403a", accent: "#d8b040", suspCol: "#6b4a33", pants: "#4a5a7a", wide: 0.82, beard: "goatee"},
   // greta: MAPPED — greta.json file stem
   // skin: DEFAULT — no source skin; kit conversion skin
   // hair: MAPPED — hair.colour = "brown"; hair.js COLOURS
@@ -403,12 +417,13 @@ export const LOOKS: Record<Who, Look> = {
   // hat: MAPPED — hat.kind = "headscarf"; hat painter conversion table
   // hatCol: JSON — hat.crown = "#b8434e"
   // outfit: MAPPED — no torso.outfit.trousers or trousers layer; torso.outfit.layers: ["blouse","jacket"]
-  // main: MAPPED — torso.outfit.layers[0].color = "#f1e6d0"; first torso layer
+  // main: MAPPED — torso.outfit.layers[1].color = "#4f7a4a"; outer garment for kit outfit
   // second: MAPPED — torso.outfit.layers[0].color = "#f1e6d0"; shirt/blouse layer
   // accent: MAPPED — torso.outfit.layers[1].buttonColor = "#e9dcc0"; torso trim priority
   // pants: DEFAULT — HAND52["greta"].pants = "#634e46"
   // wide: JSON — torso.body.W = 0.9
-  "greta": {skin: "#f2d6bd", hair: "#563727", hairStyle: "part", hat: "headscarf", hatCol: "#b8434e", outfit: "dress", main: "#f1e6d0", second: "#f1e6d0", accent: "#e9dcc0", pants: "#634e46", wide: 0.9},
+  // dots: PROSE — HAND52["greta"].dots = "#e9dcc0"
+  "greta": {skin: "#f2d6bd", hair: "#563727", hairStyle: "part", hat: "headscarf", hatCol: "#b8434e", outfit: "dress", main: "#4f7a4a", second: "#f1e6d0", accent: "#e9dcc0", pants: "#634e46", wide: 0.9, dots: "#e9dcc0"},
   // inspector: MAPPED — inspector.json file stem
   // skin: DEFAULT — no source skin; kit conversion skin
   // hair: JSON — head.hairDark = "#ddd5d8"
@@ -439,11 +454,13 @@ export const LOOKS: Record<Who, Look> = {
   // hairStyle: MAPPED — hair.style = "ponytail"; hair style conversion table
   // outfit: MAPPED — no torso.outfit.trousers or trousers layer; torso.outfit.layers: ["blouse","apron","buttons"]
   // main: MAPPED — torso.outfit.layers[0].color = "#9cc3e0"; first torso layer
-  // second: MAPPED — torso.outfit.layers[0].color = "#9cc3e0"; shirt/blouse layer
+  // second: PROSE — HAND52["nurse"].second = "#f6f2ee"
   // accent: MAPPED — torso.outfit.layers[2].color = "#d6b04a"; torso trim priority
+  // apron: MAPPED — apron torso layer present
+  // apronCol: MAPPED — torso.outfit.layers[1].color = "#f6f2ee"; apron layer colour
   // pants: DEFAULT — HAND52["nurse"].pants = "#9cc3e0"
   // wide: JSON — torso.body.W = 0.66
-  "nurse": {skin: "#f2d6bd", hair: "#d5b979", hairStyle: "ponytail", outfit: "dress", main: "#9cc3e0", second: "#9cc3e0", accent: "#d6b04a", pants: "#9cc3e0", wide: 0.66},
+  "nurse": {skin: "#f2d6bd", hair: "#d5b979", hairStyle: "ponytail", outfit: "dress", main: "#9cc3e0", second: "#f6f2ee", accent: "#d6b04a", apron: true, apronCol: "#f6f2ee", pants: "#9cc3e0", wide: 0.66},
   // passenger: MAPPED — passenger.json file stem
   // skin: DEFAULT — no source skin; kit conversion skin
   // hair: JSON — head.hairDark = "#211b26"
@@ -463,12 +480,15 @@ export const LOOKS: Record<Who, Look> = {
   // hairStyle: MAPPED — hair.style = "short"; hair style conversion table
   // hat: MAPPED — hat.kind = "ballcap"; hat painter conversion table
   // hatCol: JSON — hat.crown = "#4f8640"
+  // backwards: MAPPED — hat.backwards = true; backwards cap
   // outfit: MAPPED — jumper or vest layer; torso.outfit.layers: ["jumper"]
   // main: MAPPED — torso.outfit.layers[0].color = "#e2772c"; outer garment for kit outfit
   // second: DEFAULT — kit standard shirt cream; no under-garment layer
   // accent: DEFAULT — kit standard gold trim; no trim colour in spec
   // pants: JSON — torso.outfit.trousers = "#3d5a9c"
-  "pip": {skin: "#f2d6bd", hair: "#b0582c", hairStyle: "part", hat: "cap", hatCol: "#4f8640", outfit: "vest", main: "#e2772c", second: "#f4ead6", accent: "#d8b040", pants: "#3d5a9c"},
+  // scale: MAPPED — torso.body.build = "kid"; kit kid scale
+  // headK: MAPPED — torso.body.build = "kid"; kit kid headK
+  "pip": {skin: "#f2d6bd", hair: "#b0582c", hairStyle: "part", hat: "cap", hatCol: "#4f8640", backwards: true, outfit: "vest", main: "#e2772c", second: "#f4ead6", accent: "#d8b040", pants: "#3d5a9c", scale: 0.64, headK: 1.12},
   // postman: MAPPED — postman.json file stem
   // skin: DEFAULT — no source skin; kit conversion skin
   // hair: MAPPED — hair.colour = "auburn"; hair.js COLOURS
@@ -482,19 +502,21 @@ export const LOOKS: Record<Who, Look> = {
   // accent: MAPPED — torso.outfit.layers[1].buttonColor = "#d9b440"; torso trim priority
   // pants: JSON — torso.outfit.trousers = "#2c3150"
   // wide: JSON — torso.body.W = 0.7
-  "postman": {skin: "#f2d6bd", hair: "#6e3226", hairStyle: "part", hat: "cap", hatCol: "#6f6a72", hatBand: "#2f2b36", outfit: "suit", main: "#33406e", second: "#eae6e0", accent: "#d9b440", pants: "#2c3150", wide: 0.7},
+  // satchel: PROSE — HAND52["postman"].satchel = true
+  // satchelCol: PROSE — HAND52["postman"].satchelCol = "#8a5a34"
+  "postman": {skin: "#f2d6bd", hair: "#6e3226", hairStyle: "part", hat: "cap", hatCol: "#6f6a72", hatBand: "#2f2b36", outfit: "suit", main: "#33406e", second: "#eae6e0", accent: "#d9b440", pants: "#2c3150", wide: 0.7, satchel: true, satchelCol: "#8a5a34"},
   // proof_june: MAPPED — proof_june.json file stem
   // skin: DEFAULT — no source skin; kit conversion skin
   // hair: MAPPED — hair.colour = "auburn"; hair.js COLOURS
   // hairStyle: MAPPED — hair.style = "bob"; hair style conversion table
   // outfit: MAPPED — no torso.outfit.trousers or trousers layer; torso.outfit.layers: ["blouse","jacket","pocket"]
-  // main: MAPPED — torso.outfit.layers[0].color = "#f4f1ec"; first torso layer
+  // main: MAPPED — torso.outfit.layers[1].color = "#2f8a86"; outer garment for kit outfit
   // second: MAPPED — torso.outfit.layers[0].color = "#f4f1ec"; shirt/blouse layer
   // accent: MAPPED — torso.outfit.layers[1].buttonColor = "#1d5552"; torso trim priority
   // pants: DEFAULT — HAND52["proof_june"].pants = "#634e46"
   // wide: JSON — torso.body.W = 0.66
   // glasses: MAPPED — glasses.kind = "sun"; presence only; one kit glasses painter
-  "proof_june": {skin: "#f2d6bd", hair: "#6e3226", hairStyle: "bob", outfit: "dress", main: "#f4f1ec", second: "#f4f1ec", accent: "#1d5552", pants: "#634e46", wide: 0.66, glasses: true},
+  "proof_june": {skin: "#f2d6bd", hair: "#6e3226", hairStyle: "bob", outfit: "dress", main: "#2f8a86", second: "#f4f1ec", accent: "#1d5552", pants: "#634e46", wide: 0.66, glasses: true},
   // proof_ray: MAPPED — proof_ray.json file stem
   // skin: DEFAULT — no source skin; kit conversion skin
   // hair: MAPPED — hair.colour = "dark"; hair.js COLOURS
@@ -518,10 +540,11 @@ export const LOOKS: Record<Who, Look> = {
   // main: MAPPED — torso.outfit.layers[0].color = "#2f8f8a"; first torso layer
   // second: DEFAULT — kit standard shirt cream; no under-garment layer
   // accent: DEFAULT — kit standard gold trim; no trim colour in spec
-  // pants: DEFAULT — HAND52["ruby"].pants = "#634e46"
+  // pants: DEFAULT — HAND52["ruby"].pants = "#c9a227"
   // wide: JSON — torso.body.W = 0.8
+  // skirt: PROSE — HAND52["ruby"].skirt = true
   // glasses: MAPPED — glasses.kind = "sun"; presence only; one kit glasses painter
-  "ruby": {skin: "#f2d6bd", hair: "#7c4628", hairStyle: "wave", outfit: "dress", main: "#2f8f8a", second: "#f4ead6", accent: "#d8b040", pants: "#634e46", wide: 0.8, glasses: true},
+  "ruby": {skin: "#f2d6bd", hair: "#7c4628", hairStyle: "wave", outfit: "dress", main: "#2f8f8a", second: "#f4ead6", accent: "#d8b040", pants: "#c9a227", wide: 0.8, skirt: true, glasses: true},
   // s4_big: MAPPED — s4_big.json file stem
   // skin: DEFAULT — no source skin; kit conversion skin
   // hair: MAPPED — hair.colour = "black"; hair.js COLOURS
@@ -545,10 +568,11 @@ export const LOOKS: Record<Who, Look> = {
   // main: MAPPED — torso.outfit.layers[0].color = "#d9d3c2"; outer garment for kit outfit
   // second: DEFAULT — kit standard shirt cream; no under-garment layer
   // accent: MAPPED — torso.outfit.layers[2].buckle = "#b7a15a"; torso trim priority
+  // suspCol: MAPPED — torso.outfit.layers[1].color = "#5a3e28"; suspenders layer colour
   // pants: JSON — torso.outfit.trousers = "#39404f"
   // wide: JSON — torso.body.W = 0.98
   // beard: JSON — facialHair.kind = "walrus"
-  "s4_chief": {skin: "#f2d6bd", hair: "#807872", hairStyle: "bald_sides", outfit: "vest", main: "#d9d3c2", second: "#f4ead6", accent: "#b7a15a", pants: "#39404f", wide: 0.98, beard: "walrus"},
+  "s4_chief": {skin: "#f2d6bd", hair: "#807872", hairStyle: "bald_sides", outfit: "vest", main: "#d9d3c2", second: "#f4ead6", accent: "#b7a15a", suspCol: "#5a3e28", pants: "#39404f", wide: 0.98, beard: "walrus"},
   // s4_cook: MAPPED — s4_cook.json file stem
   // skin: DEFAULT — no source skin; kit conversion skin
   // hair: MAPPED — hair.colour = "auburn"; hair.js COLOURS
@@ -560,10 +584,12 @@ export const LOOKS: Record<Who, Look> = {
   // main: MAPPED — torso.outfit.layers[0].color = "#5f7f9e"; first torso layer
   // second: MAPPED — torso.outfit.layers[0].color = "#5f7f9e"; shirt/blouse layer
   // accent: DEFAULT — kit standard gold trim; no trim colour in spec
+  // apron: MAPPED — apron torso layer present
+  // apronCol: MAPPED — torso.outfit.layers[1].color = "#cfc6ae"; apron layer colour
   // pants: JSON — torso.outfit.trousers = "#3a3a44"
   // wide: JSON — torso.body.W = 0.94
   // beard: JSON — facialHair.kind = "stubble"
-  "s4_cook": {skin: "#f2d6bd", hair: "#6e3226", hairStyle: "bob", hat: "cap", hatCol: "#b9913f", hatBand: "#8e6d2c", outfit: "vest", main: "#5f7f9e", second: "#5f7f9e", accent: "#d8b040", pants: "#3a3a44", wide: 0.94, beard: "stubble"},
+  "s4_cook": {skin: "#f2d6bd", hair: "#6e3226", hairStyle: "bob", hat: "cap", hatCol: "#b9913f", hatBand: "#8e6d2c", outfit: "vest", main: "#5f7f9e", second: "#5f7f9e", accent: "#d8b040", apron: true, apronCol: "#cfc6ae", pants: "#3a3a44", wide: 0.94, beard: "stubble"},
   // s4_diver1: MAPPED — s4_diver1.json file stem
   // skin: DEFAULT — no source skin; kit conversion skin
   // hair: MAPPED — hair.colour = "grey"; hair.js COLOURS
@@ -601,9 +627,10 @@ export const LOOKS: Record<Who, Look> = {
   // main: MAPPED — torso.outfit.layers[0].color = "#7c9cbd"; first torso layer
   // second: MAPPED — torso.outfit.layers[0].color = "#7c9cbd"; shirt/blouse layer
   // accent: MAPPED — torso.outfit.layers[2].color = "#b8352c"; torso trim priority
+  // scarf: MAPPED — scarf torso layer present
   // pants: JSON — torso.outfit.trousers = "#2c3346"
   // wide: JSON — torso.body.W = 0.68
-  "s4_kid": {skin: "#f2d6bd", hair: "#262027", hairStyle: "wave", outfit: "vest", main: "#7c9cbd", second: "#7c9cbd", accent: "#b8352c", pants: "#2c3346", wide: 0.68},
+  "s4_kid": {skin: "#f2d6bd", hair: "#262027", hairStyle: "wave", outfit: "vest", main: "#7c9cbd", second: "#7c9cbd", accent: "#b8352c", scarf: true, pants: "#2c3346", wide: 0.68},
   // s4_lt: MAPPED — s4_lt.json file stem
   // skin: DEFAULT — no source skin; kit conversion skin
   // hair: MAPPED — hair.colour = "dark"; hair.js COLOURS
@@ -682,13 +709,14 @@ export const LOOKS: Record<Who, Look> = {
   // hat: MAPPED — hat.kind = "beanie"; hat painter conversion table
   // hatCol: JSON — hat.crown = "#d0a032"
   // hatBand: PROSE — HAND52["teen"].hatBand = "#d0a032"
+  // pom: MAPPED — hat.pom = true; beanie pompom
   // outfit: MAPPED — jumper or vest layer; torso.outfit.layers: ["jumper","pocket"]
   // main: MAPPED — torso.outfit.layers[0].color = "#8e8c94"; outer garment for kit outfit
   // second: DEFAULT — kit standard shirt cream; no under-garment layer
   // accent: DEFAULT — kit standard gold trim; no trim colour in spec
   // pants: JSON — torso.outfit.trousers = "#3a3f52"
   // wide: JSON — torso.body.W = 0.62
-  "teen": {skin: "#f2d6bd", hair: "#2e2429", hairStyle: "part", hat: "beanie", hatCol: "#d0a032", hatBand: "#d0a032", outfit: "vest", main: "#8e8c94", second: "#f4ead6", accent: "#d8b040", pants: "#3a3f52", wide: 0.62},
+  "teen": {skin: "#f2d6bd", hair: "#2e2429", hairStyle: "part", hat: "beanie", hatCol: "#d0a032", hatBand: "#d0a032", pom: true, outfit: "vest", main: "#8e8c94", second: "#f4ead6", accent: "#d8b040", pants: "#3a3f52", wide: 0.62},
   // townsperson: MAPPED — townsperson.json file stem
   // skin: DEFAULT — no source skin; kit conversion skin
   // hair: JSON — head.hairDark = "#5c4234"
@@ -1499,19 +1527,21 @@ export function bodyTex(who: Who, view: View): PartTex {
       band(bot - 0.085, bot + 0.1, L.pants!);
       if (!side && !back) lineP([[0, bot - 0.08], [0, bot]], 0.005, 'rgba(36,23,38,.5)');
       if (L.apron) { // grocer's apron over the suit
-        if (back) { lineP([[-0.3, -0.2], [0.3, -0.2]], 0.02, '#efe4cc'); lineP([[-0.04, -0.2], [-0.07, -0.12]], 0.014, '#efe4cc'); lineP([[0.04, -0.2], [0.07, -0.12]], 0.014, '#efe4cc'); }
+        const apronColor = L.apronCol ?? '#efe4cc';
+        if (back) { lineP([[-0.3, -0.2], [0.3, -0.2]], 0.02, apronColor); lineP([[-0.04, -0.2], [-0.07, -0.12]], 0.014, apronColor); lineP([[0.04, -0.2], [0.07, -0.12]], 0.014, apronColor); }
         else {
           g.beginPath(); if (side) { g.moveTo(-0.02, -0.22); g.lineTo(0.3, -0.22); g.lineTo(0.3, bot + 0.02); g.lineTo(0.0, bot + 0.02); g.closePath(); }
           else { g.moveTo(-0.15, -0.22); g.lineTo(0.15, -0.22); g.lineTo(0.17, bot - 0.005); g.quadraticCurveTo(0, bot + 0.01, -0.17, bot - 0.005); g.closePath(); }
-          g.fillStyle = '#efe4cc'; g.fill(); g.lineWidth = thin; g.strokeStyle = INK; g.stroke();
-          lineP([[-0.3, -0.225], [0.3, -0.225]], 0.014, '#efe4cc'); lineP([[-0.3, -0.232], [0.3, -0.232]], 0.004); lineP([[-0.3, -0.216], [0.3, -0.216]], 0.004);
+          g.fillStyle = apronColor; g.fill(); g.lineWidth = thin; g.strokeStyle = INK; g.stroke();
+          lineP([[-0.3, -0.225], [0.3, -0.225]], 0.014, apronColor); lineP([[-0.3, -0.232], [0.3, -0.232]], 0.004); lineP([[-0.3, -0.216], [0.3, -0.216]], 0.004);
           if (!side) { g.beginPath(); g.rect(-0.07, -0.15, 0.14, 0.07); g.lineWidth = 0.005; g.strokeStyle = 'rgba(36,23,38,.6)'; g.stroke(); }
         }
       }
       if (back) { lineP([[0, top + 0.06], [0, bot - 0.09]], 0.005, 'rgba(36,23,38,.45)'); g.beginPath(); g.ellipse(0, top + 0.01, 0.07, 0.035, 0, 0, Math.PI); g.fillStyle = L.second; g.fill(); }
       else {
-        const cx = fx * 0.085, vw = side ? 0.04 : 0.078;
+        const cx = fx * 0.085, vw = (L.openShirt && !side) ? 0.11 : (side ? 0.04 : 0.078);
         g.beginPath(); g.moveTo(cx - vw, top + 0.015); g.lineTo(cx + (side ? 0.01 : 0), top + 0.2); g.lineTo(cx + vw + (side ? 0.06 : 0), top + 0.015); g.closePath(); fillInk(g, L.second, thin);
+        if (L.openShirt && !side && !back) lineP([[cx, top + 0.2], [cx, bot - 0.085]], 0.005, 'rgba(36,23,38,.5)');
         // tie
         const tx = cx + (side ? 0.035 : 0);
         g.beginPath(); g.moveTo(tx - 0.02, top + 0.035); g.lineTo(tx + 0.02, top + 0.035); g.lineTo(tx + 0.013, top + 0.062); g.lineTo(tx - 0.013, top + 0.062); g.closePath(); fillInk(g, L.accent, 0.006);
@@ -1522,6 +1552,13 @@ export function bodyTex(who: Who, view: View): PartTex {
         if (!side) { lineP([[0, top + 0.21], [0, L.apron ? -0.22 : bot - 0.085]], 0.005, 'rgba(36,23,38,.55)'); for (const y of [top + 0.27, top + 0.36]) { g.beginPath(); g.arc(0.012, y, 0.011, 0, 7); fillInk(g, '#d9c9a8', 0.004); } }
         else for (const y of [top + 0.27, top + 0.36]) { g.beginPath(); g.arc(0.115, y, 0.01, 0, 7); fillInk(g, '#d9c9a8', 0.004); }
         if (!side) { g.beginPath(); g.moveTo(-0.13, top + 0.16); g.lineTo(-0.095, top + 0.13); g.lineTo(-0.08, top + 0.16); g.closePath(); fillInk(g, '#f4ead6', 0.004); lineP([[-0.14, top + 0.163], [-0.07, top + 0.163]], 0.005); }
+      }
+      // satchel at the hip (postman) — front and side views, inside the silhouette
+      if (L.satchel && !back) {
+        const hx = side ? 0.08 : 0.14, hy = -0.02;
+        g.beginPath(); g.moveTo(hx - 0.035, hy - 0.06); g.lineTo(hx + 0.035, hy - 0.06); g.lineTo(hx + 0.035, hy + 0.07); g.lineTo(hx - 0.035, hy + 0.07); g.closePath(); fillInk(g, L.satchelCol ?? '#8a5a34', 0.007);
+        g.beginPath(); g.moveTo(hx - 0.035, hy - 0.025); g.lineTo(hx + 0.035, hy - 0.025); g.lineWidth = 0.005; g.strokeStyle = INK; g.stroke();
+        g.beginPath(); g.arc(hx, hy + 0.01, 0.007, 0, 7); g.fillStyle = '#c8a040'; g.fill(); g.lineWidth = 0.004; g.strokeStyle = INK; g.stroke();
       }
     } else if (L.outfit === 'vest') {
       // cream shirt, mustard sweater vest, bow tie, trousers
@@ -1537,11 +1574,41 @@ export function bodyTex(who: Who, view: View): PartTex {
       if (!back) {
         const bx = side ? 0.115 : 0;
         if (!side) for (const y of [top + 0.26, top + 0.33, top + 0.4]) { g.beginPath(); g.arc(0, y, 0.009, 0, 7); fillInk(g, '#f4ead6', 0.004); }
-        g.beginPath(); g.moveTo(bx, top + 0.045); g.lineTo(bx - 0.05, top + 0.02); g.lineTo(bx - 0.05, top + 0.075); g.closePath(); fillInk(g, L.accent, 0.006);
-        g.beginPath(); g.moveTo(bx, top + 0.045); g.lineTo(bx + 0.05, top + 0.02); g.lineTo(bx + 0.05, top + 0.075); g.closePath(); fillInk(g, L.accent, 0.006);
-        g.beginPath(); g.arc(bx, top + 0.047, 0.013, 0, 7); fillInk(g, L.accent, 0.005);
+        if (!L.scarf) { // a scarf replaces the bow tie
+          g.beginPath(); g.moveTo(bx, top + 0.045); g.lineTo(bx - 0.05, top + 0.02); g.lineTo(bx - 0.05, top + 0.075); g.closePath(); fillInk(g, L.accent, 0.006);
+          g.beginPath(); g.moveTo(bx, top + 0.045); g.lineTo(bx + 0.05, top + 0.02); g.lineTo(bx + 0.05, top + 0.075); g.closePath(); fillInk(g, L.accent, 0.006);
+          g.beginPath(); g.arc(bx, top + 0.047, 0.013, 0, 7); fillInk(g, L.accent, 0.005);
+        }
       }
       lineP([[-0.5, -0.06], [0.5, -0.06]], 0.016, '#5a3a24'); g.fillStyle = '#e8c060'; if (!back) g.fillRect((side ? 0.1 : 0) - 0.014, -0.069, 0.028, 0.018);
+      // suspenders (farmer, s4_chief, br_w4) — over the vest, two-pass ink like the overalls straps
+      if (L.suspCol) {
+        const suspCol = L.suspCol;
+        const sus = (x0: number, x1: number) => { g.beginPath(); g.moveTo(x0, top + 0.02); g.lineTo(x1, -0.06); g.lineWidth = 0.03; g.strokeStyle = INK; g.stroke(); g.lineWidth = 0.018; g.strokeStyle = suspCol; g.stroke(); };
+        if (back) { sus(-0.12, 0.08); sus(0.12, -0.08); }
+        else if (side) sus(0, 0.06);
+        else { sus(-0.12, -0.1); sus(0.12, 0.1); for (const x of [-0.1, 0.1]) { g.beginPath(); g.arc(x, -0.06, 0.011, 0, 7); fillInk(g, '#f2e3c0', 0.004); } }
+      }
+      // scarf / neckerchief (br_lena, chef, s4_kid) — front view only, in the accent colour
+      if (L.scarf && !side && !back) {
+        g.beginPath(); g.moveTo(-0.07, top + 0.03); g.lineTo(0, top + 0.12); g.lineTo(0.07, top + 0.03); g.lineTo(0, top - 0.03); g.closePath(); fillInk(g, L.accent, 0.005);
+        g.beginPath(); g.rect(-0.014, top + 0.12, 0.028, 0.09); fillInk(g, L.accent, 0.005);
+      }
+      // apron over the vest (blind6_otto, s4_cook)
+      if (L.apron) {
+        const apronColor = L.apronCol ?? '#efe4cc';
+        const apronPath = () => {
+          g.beginPath(); if (side) { g.moveTo(-0.02, -0.22); g.lineTo(0.3, -0.22); g.lineTo(0.3, bot + 0.02); g.lineTo(0.0, bot + 0.02); g.closePath(); }
+          else { g.moveTo(-0.15, -0.22); g.lineTo(0.15, -0.22); g.lineTo(0.17, bot - 0.005); g.quadraticCurveTo(0, bot + 0.01, -0.17, bot - 0.005); g.closePath(); }
+        };
+        if (back) { lineP([[-0.3, -0.2], [0.3, -0.2]], 0.02, apronColor); lineP([[-0.04, -0.2], [-0.07, -0.12]], 0.014, apronColor); lineP([[0.04, -0.2], [0.07, -0.12]], 0.014, apronColor); }
+        else {
+          apronPath(); g.fillStyle = apronColor; g.fill(); g.lineWidth = thin; g.strokeStyle = INK; g.stroke();
+          if (L.apronStripes) { g.save(); apronPath(); g.clip(); for (let x = -0.14; x <= 0.141; x += 0.035) lineP([[x, -0.2], [x, bot]], 0.006, L.apronStripes); g.restore(); apronPath(); g.lineWidth = thin; g.strokeStyle = INK; g.stroke(); }
+          lineP([[-0.3, -0.225], [0.3, -0.225]], 0.014, apronColor); lineP([[-0.3, -0.232], [0.3, -0.232]], 0.004); lineP([[-0.3, -0.216], [0.3, -0.216]], 0.004);
+          if (!side) { g.beginPath(); g.rect(-0.07, -0.15, 0.14, 0.07); g.lineWidth = 0.005; g.strokeStyle = 'rgba(36,23,38,.6)'; g.stroke(); }
+        }
+      }
     } else if (L.outfit === 'overalls') {
       // collar of the work shirt
       if (!back) { g.beginPath(); const cx = side ? 0.09 : 0; g.moveTo(cx - 0.08, top + 0.01); g.lineTo(cx - 0.01, top + 0.07); g.lineTo(cx - 0.05, top + 0.09); g.closePath(); fillInk(g, '#f6eedc', 0.006);
@@ -1563,10 +1630,23 @@ export function bodyTex(who: Who, view: View): PartTex {
       }
     } else if (L.outfit === 'dress') {
       if (L.dots) { g.fillStyle = L.dots; let r = 0; for (let y = top + 0.03; y < bot; y += 0.055, r++) for (let x = -0.33 + (r % 2) * 0.0325; x < 0.34; x += 0.065) { g.beginPath(); g.arc(x, y, 0.0085, 0, 7); g.fill(); } }
+      if (L.skirt) { g.fillStyle = L.pants!; g.fillRect(-0.5, -0.18, 1, bot + 0.28); }
       // belt
       g.fillStyle = L.accent; g.fillRect(-0.5, -0.215, 1, 0.032); lineP([[-0.5, -0.215], [0.5, -0.215]], 0.006); lineP([[-0.5, -0.183], [0.5, -0.183]], 0.006);
       if (!back) { g.beginPath(); g.rect((side ? 0.1 : 0) - 0.022, -0.222, 0.044, 0.046); fillInk(g, '#f2e3c0', 0.005); }
       else { g.beginPath(); g.ellipse(-0.035, -0.2, 0.035, 0.02, 0.3, 0, 7); fillInk(g, L.accent, 0.005); g.beginPath(); g.ellipse(0.035, -0.2, 0.035, 0.02, -0.3, 0, 7); fillInk(g, L.accent, 0.005); }
+      // apron over the dress (blind4_rosa, nurse)
+      if (L.apron) {
+        const apronColor = L.apronCol ?? '#efe4cc';
+        if (back) { lineP([[-0.3, -0.2], [0.3, -0.2]], 0.02, apronColor); lineP([[-0.04, -0.2], [-0.07, -0.12]], 0.014, apronColor); lineP([[0.04, -0.2], [0.07, -0.12]], 0.014, apronColor); }
+        else {
+          g.beginPath(); if (side) { g.moveTo(-0.02, -0.22); g.lineTo(0.3, -0.22); g.lineTo(0.3, bot + 0.02); g.lineTo(0.0, bot + 0.02); g.closePath(); }
+          else { g.moveTo(-0.15, -0.22); g.lineTo(0.15, -0.22); g.lineTo(0.17, bot - 0.005); g.quadraticCurveTo(0, bot + 0.01, -0.17, bot - 0.005); g.closePath(); }
+          g.fillStyle = apronColor; g.fill(); g.lineWidth = thin; g.strokeStyle = INK; g.stroke();
+          lineP([[-0.3, -0.225], [0.3, -0.225]], 0.014, apronColor); lineP([[-0.3, -0.232], [0.3, -0.232]], 0.004); lineP([[-0.3, -0.216], [0.3, -0.216]], 0.004);
+          if (!side) { g.beginPath(); g.rect(-0.07, -0.15, 0.14, 0.07); g.lineWidth = 0.005; g.strokeStyle = 'rgba(36,23,38,.6)'; g.stroke(); }
+        }
+      }
       // skirt pleats + hem
       for (const x of [-0.12, -0.04, 0.04, 0.12]) lineP([[x * 0.8, -0.16], [x * 1.25, bot - 0.02]], 0.004, 'rgba(36,23,38,.28)');
       g.beginPath(); for (let x = -0.3; x <= 0.3; x += 0.03) g.lineTo(x, bot - 0.04 + Math.sin(x * 100) * 0.006); g.lineWidth = 0.005; g.strokeStyle = 'rgba(36,23,38,.4)'; g.stroke();
@@ -1818,9 +1898,12 @@ export function hatTex(who: Who, view: View): PartTex | null {
       g.beginPath(); C(); inkS(g);
       g.beginPath(); g.arc(sd * rx * 0.1, by - 0.13, 0.016, 0, 7); fillInk(g, col, 0.006);
       g.beginPath();
-      if (sd) { g.moveTo(rx * 0.2, by + 0.015); g.lineTo(rx * 1.5, by + 0.07); g.quadraticCurveTo(rx * 1.0, by + 0.075, rx * 0.25, by + 0.05); g.closePath(); }
+      if (L.backwards) {
+        if (sd) { g.moveTo(rx * 0.2, by + 0.015); g.lineTo(rx * -1.5, by + 0.07); g.quadraticCurveTo(rx * -1.0, by + 0.075, rx * -0.25, by + 0.05); g.closePath(); }
+        // front view backwards: crown only, no front peak
+      } else if (sd) { g.moveTo(rx * 0.2, by + 0.015); g.lineTo(rx * 1.5, by + 0.07); g.quadraticCurveTo(rx * 1.0, by + 0.075, rx * 0.25, by + 0.05); g.closePath(); }
       else { g.moveTo(-rx * 0.8, by + 0.02); g.quadraticCurveTo(0, by - 0.005, rx * 0.8, by + 0.02); g.lineTo(rx * 0.66, by + 0.06); g.quadraticCurveTo(0, by + 0.09, -rx * 0.66, by + 0.06); g.closePath(); }
-      fillInk(g, col);
+      if (!L.backwards || sd) fillInk(g, col);
     } else if (L.hat === 'officer') {
       const C = () => { g.moveTo(-rx * 0.87, by + 0.018); g.lineTo(-rx * 1.13, by - 0.105);
         g.bezierCurveTo(-rx * 1.2, by - 0.19, rx * 0.78, by - 0.22, rx * 1.16, by - 0.145);
@@ -1890,7 +1973,7 @@ export function hatTex(who: Who, view: View): PartTex | null {
         const y = by - ry * 0.06 * a * a;
         g.beginPath(); g.moveTo(rx * a, y - ry * 0.03); g.lineTo(rx * a * 1.02, y + ry * 0.15); g.stroke();
       }
-      g.beginPath(); g.arc(0, by - ry * 0.76, rx * 0.16, 0, 7); fillInk(g, col);
+      if (L.pom) { g.beginPath(); g.arc(0, by - ry * 0.76, rx * 0.16, 0, 7); fillInk(g, col); }
     }
     else if (L.hat === 'diver') {
       const cy = by + ry * 0.16, px = sd * rx * 0.59, r = Math.min(rx * 0.71, ry * 0.72);
@@ -1931,8 +2014,8 @@ export function hatTex(who: Who, view: View): PartTex | null {
       }
       inkUnder(g, C, 0.6);
       g.beginPath(); C(); g.fillStyle = col; g.fill(); celBand(g, C, 0.04, 0.02, '#c8bccf');
-      if (L.accent && L.accent !== col) {
-        g.save(); g.beginPath(); C(); g.clip(); g.fillStyle = L.accent;
+      if (L.dots) {
+        g.save(); g.beginPath(); C(); g.clip(); g.fillStyle = L.dots;
         for (const b of [-0.52, -0.22, 0.08]) for (const a of [-0.9, -0.45, 0, 0.45, 0.9]) {
           g.beginPath(); g.arc(rx * (a + (b === -0.22 ? 0.22 : 0)), by + ry * b, rx * 0.045, 0, 7); g.fill();
         }
@@ -2087,8 +2170,7 @@ export function accTex(who: Who): PartTex {
         g.closePath();
         if (full) fillInk(g, col, 0.007);
         else {
-          g.save(); g.globalAlpha *= 0.27; g.fillStyle = col; g.fill();
-          g.fillStyle = 'rgba(36,23,38,.5)'; g.fill(); g.restore();
+          g.save(); g.globalAlpha *= 0.6; g.fillStyle = col; g.fill(); g.restore();
         }
       } else if (L.beard === 'goatee') {
         g.beginPath(); g.moveTo(-0.038, 0.11);

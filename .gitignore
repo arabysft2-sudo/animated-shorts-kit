@@ -1,0 +1,9 @@
+node_modules/
+WORK/
+*.wav
+*.mp4
+*.png
+*.glb
+*.zip
+out/
+.DS_Store

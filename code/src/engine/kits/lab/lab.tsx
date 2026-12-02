@@ -2,7 +2,7 @@
 import React, {useMemo} from 'react';
 import * as THREE from 'three';
 import {lookToon} from '../../look/look';
-import {drawWood, drawWallpaper, drawPlaque, drawClock, drawDay, drawTiles, drawChalk} from '../../look/draw';
+import {drawWood, drawWallpaper, drawPlaque, drawClock, drawDay, drawTiles, drawChalkboard} from '../../look/draw';
 import {V, type V3} from '../../core/clock';
 import {LabBench, Microscope, Skeleton, BottleShelf} from './furniture';
 
@@ -33,7 +33,7 @@ const useMats = () => useMemo(() => {
     glass: new THREE.MeshBasicMaterial({map: drawDay(), color: new THREE.Color(1.25, 1.2, 1.1)}),
     lamp: new THREE.MeshBasicMaterial({color: new THREE.Color(1.9, 1.5, 0.9), toneMapped: true}),
     clock: toon({map: drawClock()}),
-    chalk: toon({map: drawChalk()}),
+    chalk: toon({map: drawChalkboard('FORMULAS', ['H2O = WATER', 'Na + Cl = NaCl', 'E = mc2', 'O2 + H2 = H2O'], {w: 1024, h: 512})}),
     sign: plq([['LABORATORY', 2, '#f6e7b4'], ['EST. 1924', 1, '#e9b64a']], {w: 1024, h: 384, bg: '#27493f', border: '#e9b64a'}),
     greenLiq: toon({color: '#39d353'}),
     steam: new THREE.MeshBasicMaterial({color: '#eef6f0', transparent: true, opacity: 0.55, depthWrite: false}),

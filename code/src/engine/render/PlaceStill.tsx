@@ -74,68 +74,66 @@ import {useMats as useTheaterMats, Theater} from '../kits/theater/theater';
 export type Angle = 'wide' | 'medium' | 'close';
 type Cam = {pos: V3; tgt: V3};
 
-// Wide cameras. Source key:
-//   [E] pos + tgt fully from ENVIRONMENTS.md (14 places).
-//   [D] pos from ENVIRONMENTS.md, tgt derived from the place description
-//       (33 places — ENVIRONMENTS.md documents only the wide position).
-//   [N] not in ENVIRONMENTS.md at all — pos + tgt derived from the kit
-//       geometry (3 places: hospital, grocery, downtown).
+// Wide cameras. Run-1 critic fix (2026-12-02): the documented ENVIRONMENTS.md
+// wide angles were ALREADY in use in run 1 and failed — at fov 38 in 9:16 the
+// horizontal FOV is only ~22° (±11°), so a flat-on entry view shows only a
+// ~3 m slice of a wide wall. All 44 failing cameras were re-derived from kit
+// geometry (room bounds + content positions): diagonal / corner views for wide
+// interiors, far pull-backs (up to 56 m) for exteriors. A diagonal favours one
+// side wall; the opposite side's features are out of a single 9:16 frame and
+// belong to the medium/close angles. The 6 run-1 PASS places keep their
+// cameras EXACTLY as they were (marked PASS below).
 const WIDE: Record<string, Cam> = {
-  // [E]
-  bank: {pos: [0, 1.7, 3.4], tgt: [0, 1.4, -4]},
-  office: {pos: [0, 2.0, 3.7], tgt: [0, 1.1, -2.5]},
-  bedroom: {pos: [0, 2.2, 2.6], tgt: [0, 1.0, -2.0]},
-  courtroom: {pos: [0, 1.7, 4.0], tgt: [0, 1.3, -3.5]},
-  police: {pos: [0, 1.7, 3.2], tgt: [0, 1.2, -3.5]},
-  car: {pos: [0, 1.1, -0.95], tgt: [0, 0.7, 0.9]},
-  desert: {pos: [0, 3.2, 10.5], tgt: [0, 1.2, -2]},
-  mountain: {pos: [0, 2.2, 7.5], tgt: [0, 2.5, -3]},
-  cave: {pos: [0, 1.5, 6.0], tgt: [-1.5, 0.6, -2.5]},
-  island: {pos: [0, 2.2, 7.5], tgt: [0, 1.0, -3.0]},
-  campsite: {pos: [0, 2.4, 8.5], tgt: [-1, 1.0, -2]},
-  gasstation: {pos: [0, 2.6, 9.0], tgt: [0, 1.2, -3.0]},
-  stadium: {pos: [0, 4.5, 13], tgt: [0, 1.5, -2]},
-  construction: {pos: [0, 4.5, 12], tgt: [0, 2.5, -3]},
-  // [D]
-  restaurant: {pos: [0, 2.0, 3.3], tgt: [0, 1.2, -2.0]},
-  street: {pos: [0, 2.2, 6.5], tgt: [0, 1.2, -3.0]},
-  market: {pos: [0, 2.2, 7.5], tgt: [0, 1.0, -2]},
-  station: {pos: [0, 2.2, -8], tgt: [0, 1.2, 0]},
-  school: {pos: [0, 1.9, 3.2], tgt: [0, 1.2, -2]},
-  park: {pos: [0, 2.4, 7.5], tgt: [0, 1.0, 0]},
-  kitchen: {pos: [0, 1.9, 2.7], tgt: [0, 1.0, -2]},
-  garage: {pos: [0, 1.8, 5.5], tgt: [0, 1.0, -3]},
-  alley: {pos: [0, 1.8, 9.0], tgt: [0, 1.0, -3]},
-  rooftop: {pos: [0, 2.2, 7.0], tgt: [0, 1.2, -2]},
-  elevator: {pos: [0, 1.7, 0.9], tgt: [0, 1.0, -1]},
-  palace: {pos: [0, 1.9, 4.2], tgt: [0, 1.2, -4]},
-  lab: {pos: [0, 1.9, 3.2], tgt: [0, 1.0, -1]},
-  theater: {pos: [0, 2.2, 5.5], tgt: [0, 1.5, -5]},
-  museum: {pos: [0, 2.2, 3.8], tgt: [0, 1.2, -3]},
-  factory: {pos: [0, 2.2, 4.2], tgt: [0, 1.0, -2]},
-  library: {pos: [0, 1.9, 3.4], tgt: [0, 1.0, -2]},
-  prison: {pos: [0, 1.9, 2.6], tgt: [0, 1.0, -2]},
-  castle: {pos: [0, 1.9, 4.2], tgt: [0, 1.2, -3]},
-  bunker: {pos: [2.8, 1.9, 3.0], tgt: [0, 1.0, -1]},
-  studio: {pos: [0, 1.9, 4.0], tgt: [0, 1.0, -3]},
-  harbor: {pos: [0, 2.2, 9.5], tgt: [0, 1.0, -4]},
-  sea: {pos: [0, 2.2, 7.5], tgt: [0, 1.2, -2]},
-  snow: {pos: [0, 2.2, 5.5], tgt: [0, 1.0, -2]},
-  forest: {pos: [0, 2.4, 7.5], tgt: [0, 1.0, -2]},
-  farm: {pos: [0, 2.2, 7.5], tgt: [0, 1.2, -3]},
-  airplane: {pos: [0, 1.7, 5.2], tgt: [0, 1.0, -4]},
-  airport: {pos: [0, 2.0, 4.2], tgt: [0, 1.5, -3]},
-  hotel: {pos: [0, 1.9, 4.2], tgt: [0, 1.2, -3]},
-  gym: {pos: [0, 2.0, 4.4], tgt: [0, 1.0, -2]},
-  mall: {pos: [0, 2.2, 5.2], tgt: [0, 1.2, -3]},
-  cemetery: {pos: [0, 2.2, 8.5], tgt: [0, 1.2, -3]},
-  spaceship: {pos: [0, 2.2, 3.6], tgt: [0, 1.2, -2]},
-  // [N] hospital ward is 12 x 6 m, entry z=+3; grocery shop is 8 x 18 m,
-  // entry z=+4, counter z=1.6; downtown block runs x -42..42, facades
-  // z=4.12 (near) / 22 (far), camera in the street looking down the block.
-  hospital: {pos: [0, 2.0, 2.8], tgt: [0, 1.2, -2.5]},
-  grocery: {pos: [0, 2.0, 3.5], tgt: [0, 1.2, -8]},
-  downtown: {pos: [0, 3.2, 11.0], tgt: [28, 2.5, 14.0]},
+  bank: {pos: [-5.0, 2.2, 3.4], tgt: [2.5, 1.2, -3.2]},
+  office: {pos: [-5.3, 2.2, 3.4], tgt: [3.0, 1.0, -1.5]},
+  bedroom: {pos: [4.0, 2.0, 2.5], tgt: [-2.5, 0.9, -2.0]},
+  courtroom: {pos: [5.3, 2.2, 3.9], tgt: [-0.5, 1.3, -3.1]},
+  police: {pos: [4.8, 2.0, 3.0], tgt: [-2.5, 1.2, -2.8]},
+  car: {pos: [0.8, 1.05, -0.9], tgt: [-0.5, 0.75, 0.85]},
+  desert: {pos: [18.0, 3.0, 33.0], tgt: [0.0, 1.5, -2.5]},
+  mountain: {pos: [-16.0, 3.5, 33.0], tgt: [1.0, 3.0, -2.0]},
+  cave: {pos: [3.0, 2.0, 3.8], tgt: [-1.5, 0.8, -3.0]},
+  island: {pos: [0.0, 3.8, 22.0], tgt: [-1.5, 1.2, -2.5]},
+  campsite: {pos: [0.0, 3.2, 17.0], tgt: [-1.0, 1.0, -2.0]},
+  gasstation: {pos: [-4.0, 4.5, 19.0], tgt: [-2.5, 1.8, -3.0]},
+  stadium: {pos: [0, 4.5, 13], tgt: [0, 1.5, -2]}, // PASS (run 1) — unchanged
+  construction: {pos: [0.0, 5.0, 21.0], tgt: [-2.5, 2.5, -3.5]},
+  restaurant: {pos: [-4.2, 2.1, 2.9], tgt: [-0.5, 1.4, -1.0]},
+  street: {pos: [16.0, 3.0, 30.0], tgt: [1.5, 1.5, -1.0]},
+  market: {pos: [-14.0, 2.5, 24.0], tgt: [1.0, 1.5, -2.0]},
+  station: {pos: [-16.0, 3.0, -12.0], tgt: [-1.0, 1.5, 0.0]},
+  school: {pos: [3.8, 2.0, 3.0], tgt: [-1.0, 1.1, -2.5]},
+  park: {pos: [16.0, 3.0, 28.0], tgt: [0.0, 1.2, -2.0]},
+  kitchen: {pos: [2.8, 1.6, 2.5], tgt: [-1.0, 0.8, -2.5]},
+  garage: {pos: [9.3, 2.0, 5.4], tgt: [-8.0, 1.2, -3.5]},
+  alley: {pos: [0, 1.8, 9.0], tgt: [0, 1.0, -3]}, // PASS (run 1) — unchanged
+  rooftop: {pos: [-12.0, 3.0, 22.0], tgt: [0.0, 1.2, -1.0]},
+  elevator: {pos: [-0.7, 1.6, -0.7], tgt: [0.4, 1.1, 0.9]},
+  palace: {pos: [-6.3, 2.4, 4.4], tgt: [1.0, 1.4, -3.5]},
+  lab: {pos: [-4.3, 2.0, 2.9], tgt: [-1.0, 1.1, -1.5]},
+  theater: {pos: [5.0, 1.9, 4.8], tgt: [-1.5, 1.2, -4.8]},
+  museum: {pos: [0, 2.2, 3.8], tgt: [0, 1.2, -3]}, // PASS (run 1) — unchanged
+  factory: {pos: [-6.5, 2.3, 4.3], tgt: [-3.0, 1.1, -3.5]},
+  library: {pos: [5.3, 2.2, 3.4], tgt: [-4.0, 1.2, -1.5]},
+  prison: {pos: [4.3, 2.0, 2.4], tgt: [-4.0, 1.2, -2.5]},
+  castle: {pos: [5.5, 2.3, 3.8], tgt: [-1.0, 1.1, -3.2]},
+  bunker: {pos: [3.9, 2.1, 2.9], tgt: [-1.5, 1.0, -3.0]},
+  studio: {pos: [5.2, 2.2, 3.8], tgt: [-1.0, 1.2, -3.5]},
+  harbor: {pos: [0.0, 3.5, 54.0], tgt: [0.0, 1.5, -2.0]},
+  sea: {pos: [0.0, 3.0, 23.0], tgt: [0.0, 2.5, 0.0]},
+  snow: {pos: [8.0, 3.0, 30.0], tgt: [1.0, 1.5, -1.0]},
+  forest: {pos: [14.0, 3.0, 32.0], tgt: [-1.0, 1.5, -1.0]},
+  farm: {pos: [0.0, 3.8, 19.0], tgt: [-1.2, 1.2, -3.5]},
+  airplane: {pos: [0, 1.7, 5.2], tgt: [0, 1.0, -4]}, // PASS (run 1) — unchanged
+  airport: {pos: [0.0, 2.4, 12.0], tgt: [0.0, 1.8, -4.5]},
+  hotel: {pos: [6.0, 2.2, 4.2], tgt: [-1.5, 1.1, -4.0]},
+  gym: {pos: [-6.0, 2.2, 4.2], tgt: [2.0, 1.1, -2.5]},
+  mall: {pos: [6.5, 2.4, 5.0], tgt: [0, 1.0, -1.0]},
+  cemetery: {pos: [0, 2.2, 8.5], tgt: [0, 1.2, -3]}, // PASS (run 1) — unchanged
+  spaceship: {pos: [-3.8, 2.0, 1.5], tgt: [0.3, 1.5, -2.5]},
+  hospital: {pos: [4.8, 2.0, 2.6], tgt: [-2.0, 1.0, -2.0]},
+  grocery: {pos: [0, 2.0, 3.5], tgt: [0, 1.2, -8]}, // PASS (run 1) — unchanged
+  downtown: {pos: [-48.0, 3.5, 13.0], tgt: [30.0, 2.0, 13.0]},
 };
 
 // Only the wide camera is tabled; 'medium' | 'close' resolve to it for now.

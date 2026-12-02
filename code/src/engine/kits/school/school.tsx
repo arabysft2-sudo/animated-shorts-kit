@@ -1,7 +1,7 @@
 import React, {useMemo} from 'react';
 import * as THREE from 'three';
 import {lookToon} from '../../look/look';
-import {drawWood, drawWallpaper, drawPlaque, drawClock, drawDay, drawChalk, drawSign} from '../../look/draw';
+import {drawWood, drawWallpaper, drawPlaque, drawClock, drawDay, drawChalkboard, drawSign} from '../../look/draw';
 import {V, type V3} from '../../core/clock';
 import {StudentDesk, TeacherDesk, Blackboard, Bookshelf, Globe} from './furniture';
 
@@ -27,7 +27,7 @@ const useMats = () => useMemo(() => {
     woodD: wd('#6e3b22', {planks: 3, seed: 2}),
     cream: toon({color: '#f4ecd2'}),
     sheet: toon({color: '#fdf9f6'}),
-    chalk: toon({map: drawChalk()}),
+    chalk: toon({map: drawChalkboard('LESSON 1', ['A B C D E', '1 + 1 = 2', '2 x 3 = 6', 'THE CAT SAT'], {w: 1024, h: 320})}),
     red: toon({color: '#c8432a'}),
     blue: toon({color: '#3a6ea5'}),
     green: toon({color: '#2f6f4f'}),

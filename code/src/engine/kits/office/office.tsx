@@ -1,7 +1,7 @@
 import React, {useMemo} from 'react';
 import * as THREE from 'three';
 import {lookToon} from '../../look/look';
-import {drawWood, drawWallpaper, drawPlaque, drawClock, drawDay, drawChalk} from '../../look/draw';
+import {drawWood, drawWallpaper, drawPlaque, drawClock, drawDay, drawWhiteboard} from '../../look/draw';
 import {V, type V3} from '../../core/clock';
 import {Desk, ConferenceTable, BossDesk, Bookshelf, Plant} from './furniture';
 
@@ -45,7 +45,7 @@ const useMats = () => useMemo(() => {
     glass: new THREE.MeshBasicMaterial({map: drawDay(), color: new THREE.Color(1.25, 1.2, 1.1)}),
     lamp: new THREE.MeshBasicMaterial({color: new THREE.Color(1.9, 1.5, 0.9), toneMapped: true}),
     clock: toon({map: drawClock()}),
-    chalk: toon({map: drawChalk()}),
+    chalk: toon({map: drawWhiteboard('MEETING', ['Q3 PLAN', 'SALES UP 20%', 'CALL ACME', 'TODO: REPORT'])}),
     screen: toon({color: '#3a6a8a'}),
     leather: toon({color: '#5a2e22'}),
     chairGrey: toon({color: '#4a4a55'}),

@@ -278,6 +278,37 @@ export function drawChalk() { const [c, g] = mk(512, 384), rnd = R(6); g.fillSty
   g.font = `900 52px ${FONT}`; g.fillText("TODAY'S SPECIALS", 256, 62); g.font = `900 40px ${FONT}`; g.textAlign = 'left';
   [['EGGS', '18¢ DOZ'], ['MILK', '10¢ QT'], ['BREAD', '8¢ LOAF'], ['COFFEE', '25¢ LB']].forEach(([a, b], i) => { g.fillText(a, 50, 140 + i * 62); g.textAlign = 'right'; g.fillText(b, 462, 140 + i * 62); g.textAlign = 'left'; });
   g.strokeStyle = 'rgba(244,241,230,.5)'; g.lineWidth = 3; g.setLineDash([4, 8]); for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(200, 150 + i * 62); g.lineTo(300, 150 + i * 62); g.stroke(); } return tex(c); }
+// Green chalkboard with caller-supplied chalk text (school / lab). Same board,
+// frame and speckle as drawChalk, but drawChalk hardcodes a diner menu —
+// a classroom / lab board must not carry a restaurant menu.
+export function drawChalkboard(title: string, lines: string[], o: {w?: number; h?: number} = {}) {
+  const W = o.w ?? 1024, H = o.h ?? 384;
+  const [c, g] = mk(W, H), rnd = R(6);
+  g.fillStyle = '#2d4036'; g.fillRect(0, 0, W, H);
+  speck(g, W, H, 900, 0.1, rnd, 5, '255,255,255');
+  g.lineWidth = 18; g.strokeStyle = '#8a5a30'; g.strokeRect(9, 9, W - 18, H - 18);
+  g.fillStyle = '#f4f1e6'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = `900 ${Math.round(H * 0.13)}px ${FONT}`;
+  g.fillText(title, W / 2, H * 0.15);
+  g.font = `900 ${Math.round(H * 0.10)}px ${FONT}`;
+  g.textAlign = 'left';
+  lines.forEach((line, i) => { g.fillText(line, W * 0.07, H * (0.38 + i * 0.16)); });
+  return tex(c);
+}
+// White dry-erase board with dark marker text (office whiteboard —
+// a whiteboard is not a green chalkboard and must not carry a menu).
+export function drawWhiteboard(title: string, lines: string[]) {
+  const W = 576, H = 384;
+  const [c, g] = mk(W, H);
+  g.fillStyle = '#f4f6f2'; g.fillRect(0, 0, W, H);
+  g.lineWidth = 14; g.strokeStyle = '#8a8f98'; g.strokeRect(7, 7, W - 14, H - 14);
+  g.fillStyle = '#27493f'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = `900 44px ${FONT}`;
+  g.fillText(title, W / 2, 56);
+  g.fillStyle = '#2e5a4a'; g.font = `900 36px ${FONT}`; g.textAlign = 'left';
+  lines.forEach((line, i) => { g.fillText(line, 44, 130 + i * 54); });
+  return tex(c);
+}
 export function drawDay() { // daylight seen through a window: sky, sun glow, hazy street buildings
   const [c, g] = mk(256, 256), rnd = R(15), sk = g.createLinearGradient(0, 0, 0, 256); sk.addColorStop(0, '#8cc4ee'); sk.addColorStop(0.6, '#d8ecf4'); sk.addColorStop(1, '#fff4d4'); g.fillStyle = sk; g.fillRect(0, 0, 256, 256);
   const sun = g.createRadialGradient(190, 60, 4, 190, 60, 90); sun.addColorStop(0, 'rgba(255,250,220,1)'); sun.addColorStop(1, 'rgba(255,250,220,0)'); g.fillStyle = sun; g.fillRect(0, 0, 256, 256);

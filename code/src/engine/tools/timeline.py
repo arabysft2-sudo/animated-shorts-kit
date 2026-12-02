@@ -5,10 +5,37 @@ usage: python3 timeline.py <script.txt> <words.json> <voice.wav> <out timeline.t
                [hook] He put a little clock on a sidewalk, [war] and the whole city declared war on it.
   words.json : Whisper word timings [{"w": "He", "s": 0.0, "e": 0.24}, ...]  (or [[w, s, e], ...])
   voice.wav  : the loudnorm'ed voice (duration = END_REAL / VOICE_END)
-Captions (CAPS): 1-3 words, break after punctuation or a pause > 0.25 s (Ricks Clips: hard swaps)."""
+Captions (CAPS): 1-3 words, break after punctuation or a pause > 0.25 s (Ricks Clips: hard swaps).
+
+WhisperX step for word timings (Arabic; flags verified against WhisperX docs/CLI):
+  pip install whisperx
+  whisperx voice.wav --model large-v3 --language ar --task transcribe \
+      --output_format json --output_dir out/
+  --model default is small; large-v3 is used for Arabic (meaningfully better than small).
+  --language ar is required: auto-detection can confuse Arabic with Persian/Urdu.
+  Alignment is ON by default; for ar WhisperX auto-picks the default align model
+  jonatasgrosman/wav2vec2-large-xlsr-53-arabic (no --align_model needed).
+  Do NOT pass --no_align: without alignment, word times fall back to Whisper segment
+  interpolation (~1 s drift). No --diarize: single narrator, and it needs an HF token.
+  CPU fallback (slower): add --compute_type int8 --device cpu.
+  This writes out/voice.json: {"segments": [{"start","end","text",
+  "words": [{"word","start","end","score"}, ...]}, ...]}.
+  Convert it to words.json for this tool (flatten segments[].words in order):
+  [{"w": word, "s": start, "e": end}, ...]  (or [[w, s, e], ...]).
+  DROP any word missing "start"/"end" (WhisperX leaves them off some words, e.g.
+  numbers/symbols); strip leading/trailing spaces from each word. Then run:
+  python3 timeline.py script.txt words.json voice.wav src/videos/<id>/timeline.ts
+  WhisperX Arabic output is undiacritized, but may use either spelling of alef
+  variants / teh marbuta / alef maksura (e.g. أحمد vs احمد, مدرسة vs مدرسه);
+  norm() above unifies both sides, so script and Whisper spellings still match.
+  The same norm() lives in engine/core/clock.ts (W/T lookups) — keep them identical."""
 import json, re, sys, subprocess, difflib
 scr, wj, wav, out = sys.argv[1:5]
-norm = lambda s: re.sub(r"[^a-z0-9']", '', s.lower())
+# Arabic-aware normalization: lowercase, remove tashkeel U+064B–U+065F and U+0670, remove tatweel U+0640,
+# map alef variants U+0622/U+0623/U+0625/U+0671 to U+0627, alef maksura U+0649 to yeh U+064A,
+# teh marbuta U+0629 to heh U+0647, Farsi yeh U+06CC to yeh U+064A,
+# then keep only a-z, 0-9, apostrophe, and allowed Arabic letters/digits.
+norm = lambda s: re.sub(r"[^a-z0-9'\u0621-\u064A\u0660-\u0669\u067E\u0686\u0698\u06A4\u06AF\u06BE\u06C1\u06D2]", '', re.sub(r"\u06CC", '\u064A', re.sub(r"\u0629", '\u0647', re.sub(r"\u0649", '\u064A', re.sub(r"[\u0622\u0623\u0625\u0671]", '\u0627', re.sub(r"\u0640", '', re.sub(r"[\u064B-\u065F\u0670]", '', s.lower())))))))
 W = json.load(open(wj)); W = [(x['w'], x['s'], x['e']) if isinstance(x, dict) else tuple(x) for x in W]
 W = [(w.strip(), round(s, 3), round(e, 3)) for w, s, e in W if w.strip()]
 toks, marks = [], {}

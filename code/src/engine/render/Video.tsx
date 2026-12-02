@@ -1,5 +1,6 @@
 // "The shopping cart nobody would touch" - Ricks-Clips-style short (formula C). v1: no voice, estimated word timings.
 import '@fontsource/archivo-black/400.css';
+import '@fontsource/cairo/900.css';
 import React, {useEffect, useMemo, useState} from 'react';
 import {AbsoluteFill, useCurrentFrame, useVideoConfig, Audio, staticFile, delayRender, continueRender, getInputProps} from 'remotion';
 import {ThreeCanvas} from '@remotion/three';
@@ -19,6 +20,7 @@ import {WORDS, CAPS} from '@story/timeline';
 import {INTERIOR} from '@story/look';
 import {AUDIO, SetBefore, SetAfter, useSetData} from '@story/set';
 import {moodAt} from '../kits/grocery/store';
+import {captionStyleFor} from './captions';
 export {TOTAL};
 const plane = new THREE.PlaneGeometry(1, 1);
 
@@ -158,15 +160,24 @@ const Caption: React.FC<{f: number; width: number; height: number}> = ({f, width
   if (t > Math.min(end, next)) return null;
   const txt = WORDS.slice(a, b + 1).map((w) => w[0]).join(' ').replace(/["\u201d\u201c]/g, '').toLowerCase();
   const k = width / 1080;
+  // Arabic stays logical (no presentation-form conversion): Chromium shapes it via Cairo's GSUB.
+  // letter-spacing is 0 for Arabic because it breaks cursive joining.
+  const cs = captionStyleFor(txt, k);
   return (
-    <div style={{position: 'absolute', left: 0, right: 0, top: height * 0.703, transform: 'translateY(-50%)', textAlign: 'center',
-      fontFamily: '"Archivo Black", Impact, sans-serif', fontSize: 74 * k, lineHeight: 1.1, color: '#fff', letterSpacing: 0.5 * k,
+    <div dir={cs.direction} style={{position: 'absolute', left: 0, right: 0, top: height * 0.703, transform: 'translateY(-50%)', textAlign: 'center',
+      fontFamily: cs.fontFamily, fontWeight: cs.fontWeight, fontSize: 74 * k, lineHeight: 1.1, color: '#fff', letterSpacing: cs.letterSpacing,
+      direction: cs.direction,
       WebkitTextStroke: `${11 * k}px #000`, paintOrder: 'stroke fill', textShadow: `0 ${4 * k}px 0 rgba(0,0,0,.5)`, padding: `0 ${50 * k}px`}}>{txt}</div>
   );
 };
 
 // ---------- main ----------
-const fontsReady = typeof document !== 'undefined' ? document.fonts.load('400 80px "Archivo Black"').then(() => document.fonts.ready) : Promise.resolve();
+const fontsReady = typeof document !== 'undefined'
+  ? Promise.all([
+      document.fonts.load('400 80px "Archivo Black"'),
+      document.fonts.load('900 80px "Cairo"'),
+    ]).then(() => document.fonts.ready)
+  : Promise.resolve();
 /** the composition every video renders (story = @story) */
 export const Video: React.FC = () => {
   const f = useCurrentFrame(), {width, height} = useVideoConfig();

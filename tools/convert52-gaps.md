@@ -10,7 +10,7 @@ Keys are file stems. Neutral shapes are not reproductions. Painter type presence
 - hair = "#262027": MAPPED — hair.colour = "black"; hair.js COLOURS
 - hairStyle = "bob": MAPPED — hair.style = "bob"; hair style conversion table
 - outfit = "dress": MAPPED — no torso.outfit.trousers or trousers layer; torso.outfit.layers: ["blouse","jacket","pocket"]
-- main = "#f4f1ec": MAPPED — torso.outfit.layers[0].color = "#f4f1ec"; first torso layer
+- main = "#6e727b": MAPPED — torso.outfit.layers[1].color = "#6e727b"; outer garment for kit outfit
 - second = "#f4f1ec": MAPPED — torso.outfit.layers[0].color = "#f4f1ec"; shirt/blouse layer
 - accent = "#2e3036": MAPPED — torso.outfit.layers[1].buttonColor = "#2e3036"; torso trim priority
 - pants = "#634e46": DEFAULT — HAND52["blind2_ines"].pants = "#634e46"
@@ -50,7 +50,6 @@ Keys are file stems. Neutral shapes are not reproductions. Painter type presence
 - torso.outfit.layers[0].t = "blouse" — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[0].collar = "point" — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[1].t = "jacket" — no specified Look/Shape conversion; review source detail.
-- torso.outfit.layers[1].color = "#6e727b" — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[1].buttons = 2 — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[1].tip = 0.45 — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[1].openW = 0.42 — no specified Look/Shape conversion; review source detail.
@@ -81,6 +80,7 @@ Keys are file stems. Neutral shapes are not reproductions. Painter type presence
 - hat = "cap": MAPPED — hat.kind = "ballcap"; hat painter conversion table
 - hatCol = "#c8562e": JSON — hat.crown = "#c8562e"
 - hatBand = "#a8431f": JSON — hat.bill = "#a8431f"
+- backwards = true: MAPPED — hat.backwards = true; backwards cap
 - outfit = "vest": MAPPED — jumper or vest layer; torso.outfit.layers: ["jumper"]
 - main = "#4f8a48": MAPPED — torso.outfit.layers[0].color = "#4f8a48"; outer garment for kit outfit
 - second = "#f4ead6": DEFAULT — kit standard shirt cream; no under-garment layer
@@ -202,7 +202,7 @@ Keys are file stems. Neutral shapes are not reproductions. Painter type presence
 - hair = "#f2ece5": MAPPED — hair.colour = "white"; hair.js COLOURS
 - hairStyle = "bun": MAPPED — hair.style = "bun"; hair style conversion table
 - outfit = "dress": MAPPED — no torso.outfit.trousers or trousers layer; torso.outfit.layers: ["blouse","jacket","pocket"]
-- main = "#f4eeec": MAPPED — torso.outfit.layers[0].color = "#f4eeec"; first torso layer
+- main = "#7a4a9e": MAPPED — torso.outfit.layers[1].color = "#7a4a9e"; outer garment for kit outfit
 - second = "#f4eeec": MAPPED — torso.outfit.layers[0].color = "#f4eeec"; shirt/blouse layer
 - accent = "#3f2552": MAPPED — torso.outfit.layers[1].buttonColor = "#3f2552"; torso trim priority
 - pants = "#634e46": DEFAULT — HAND52["blind3_nora"].pants = "#634e46"
@@ -240,7 +240,6 @@ Keys are file stems. Neutral shapes are not reproductions. Painter type presence
 - torso.outfit.layers[0].t = "blouse" — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[0].collar = "round" — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[1].t = "jacket" — no specified Look/Shape conversion; review source detail.
-- torso.outfit.layers[1].color = "#7a4a9e" — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[1].lapels = false — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[1].buttons = 4 — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[1].tip = 0.45 — no specified Look/Shape conversion; review source detail.
@@ -344,6 +343,8 @@ Keys are file stems. Neutral shapes are not reproductions. Painter type presence
 - main = "#f0c93c": MAPPED — torso.outfit.layers[0].color = "#f0c93c"; first torso layer
 - second = "#f0c93c": MAPPED — torso.outfit.layers[0].color = "#f0c93c"; shirt/blouse layer
 - accent = "#d8b040": DEFAULT — kit standard gold trim; no trim colour in spec
+- apron = true: MAPPED — apron torso layer present
+- apronCol = "#cf3b32": MAPPED — torso.outfit.layers[1].color = "#cf3b32"; apron layer colour
 - pants = "#f0c93c": DEFAULT — HAND52["blind4_rosa"].pants = "#f0c93c"
 - wide = 0.96: JSON — torso.body.W = 0.96
 - glasses = true: MAPPED — glasses.kind = "round"; presence only; one kit glasses painter
@@ -381,7 +382,6 @@ Keys are file stems. Neutral shapes are not reproductions. Painter type presence
 - torso.outfit.layers[0].t = "blouse" — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[0].collar = "round" — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[1].t = "apron" — no specified Look/Shape conversion; review source detail.
-- torso.outfit.layers[1].color = "#cf3b32" — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[1].bib = 0.6 — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[1].width = 0.66 — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[1].bibW = 0.48 — no specified Look/Shape conversion; review source detail.
@@ -599,7 +599,7 @@ Keys are file stems. Neutral shapes are not reproductions. Painter type presence
 - hair = "#b9a0d8": JSON — hair.colour = "#b9a0d8"
 - hairStyle = "bun": MAPPED — hair.style = "bun"; hair style conversion table
 - outfit = "dress": MAPPED — no torso.outfit.trousers or trousers layer; torso.outfit.layers: ["blouse","jacket","pocket"]
-- main = "#f4eeec": MAPPED — torso.outfit.layers[0].color = "#f4eeec"; first torso layer
+- main = "#4f8a4a": MAPPED — torso.outfit.layers[1].color = "#4f8a4a"; outer garment for kit outfit
 - second = "#f4eeec": MAPPED — torso.outfit.layers[0].color = "#f4eeec"; shirt/blouse layer
 - accent = "#2c5228": MAPPED — torso.outfit.layers[1].buttonColor = "#2c5228"; torso trim priority
 - pants = "#634e46": DEFAULT — HAND52["blind6_bea"].pants = "#634e46"
@@ -640,7 +640,6 @@ Keys are file stems. Neutral shapes are not reproductions. Painter type presence
 - torso.outfit.layers[0].t = "blouse" — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[0].collar = "round" — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[1].t = "jacket" — no specified Look/Shape conversion; review source detail.
-- torso.outfit.layers[1].color = "#4f8a4a" — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[1].lapels = false — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[1].buttons = 4 — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[1].tip = 0.45 — no specified Look/Shape conversion; review source detail.
@@ -676,6 +675,9 @@ Keys are file stems. Neutral shapes are not reproductions. Painter type presence
 - main = "#f6f2ee": MAPPED — torso.outfit.layers[0].color = "#f6f2ee"; outer garment for kit outfit
 - second = "#f4ead6": DEFAULT — kit standard shirt cream; no under-garment layer
 - accent = "#c9c3bc": MAPPED — torso.outfit.layers[1].color = "#c9c3bc"; torso trim priority
+- apron = true: MAPPED — apron torso layer present
+- apronCol = "#c8423a": MAPPED — torso.outfit.layers[3].color = "#c8423a"; apron layer colour
+- apronStripes = "#f4eee6": MAPPED — torso.outfit.layers[3].pattern.color = "#f4eee6"; apron pattern colour
 - pants = "#3b3a44": JSON — torso.outfit.trousers = "#3b3a44"
 - wide = 0.98: JSON — torso.body.W = 0.98
 - mustache = true: MAPPED — facialHair.kind = "handlebar"; single kit mustache painter
@@ -729,9 +731,7 @@ Keys are file stems. Neutral shapes are not reproductions. Painter type presence
 - torso.outfit.layers[2].r = 0.03 — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[2].color = "#c9c3bc" — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[3].t = "apron" — no specified Look/Shape conversion; review source detail.
-- torso.outfit.layers[3].color = "#c8423a" — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[3].pattern.type = "vstripes" — no specified Look/Shape conversion; review source detail.
-- torso.outfit.layers[3].pattern.color = "#f4eee6" — no specified Look/Shape conversion; review source detail.
 - limbs.legLen = 1.12 — fixed SK skeleton.
 - limbs.armLen = 0.94 — fixed SK skeleton.
 - limbs.width = 0.064 — fixed LIMB_W / hand geometry.
@@ -1004,6 +1004,7 @@ Keys are file stems. Neutral shapes are not reproductions. Painter type presence
 - accent = "#d8b040": DEFAULT — kit standard gold trim; no trim colour in spec
 - pants = "#33303a": JSON — torso.outfit.trousers = "#33303a"
 - wide = 0.82: JSON — torso.body.W = 0.82
+- openShirt = true: PROSE — HAND52["br_guy"].openShirt = true
 - beard = "stubble": JSON — facialHair.kind = "stubble"
 
 ### SHAPES
@@ -1072,11 +1073,12 @@ Keys are file stems. Neutral shapes are not reproductions. Painter type presence
 - key: MAPPED — br_lena.json file stem
 - skin = "#f2d6bd": DEFAULT — no source skin; kit conversion skin
 - hair = "#b0582c": MAPPED — hair.colour = "ginger"; hair.js COLOURS
-- hairStyle = "wave": MAPPED — hair.style = "long"; hair style conversion table
+- hairStyle = "ponytail": PROSE — HAND52["br_lena"].hairStyle = "ponytail"
 - outfit = "vest": MAPPED — jumper or vest layer; torso.outfit.layers: ["jumper","scarf"]
 - main = "#a33a5e": MAPPED — torso.outfit.layers[0].color = "#a33a5e"; outer garment for kit outfit
 - second = "#f4ead6": DEFAULT — kit standard shirt cream; no under-garment layer
 - accent = "#2f3542": MAPPED — torso.outfit.layers[1].color = "#2f3542"; torso trim priority
+- scarf = true: MAPPED — scarf torso layer present
 - pants = "#3f5a86": JSON — torso.outfit.trousers = "#3f5a86"
 - wide = 0.82: PROSE — HAND52["br_lena"].wide = 0.82
 
@@ -1108,6 +1110,7 @@ Keys are file stems. Neutral shapes are not reproductions. Painter type presence
 - face.eyeSize = 1.02 — rig-driven expressions.
 - face.browThick = 1.3 — rig-driven expressions.
 - face.mouthWidth = 0.95 — rig-driven expressions.
+- hair.style = "long" — no specified Look/Shape conversion; review source detail.
 - hair.seed = 8 — no specified Look/Shape conversion; review source detail.
 - torso.body.build = "curvy" — no specified Look/Shape conversion; review source detail.
 - torso.body.band = 0.1 — no specified Look/Shape conversion; review source detail.
@@ -1341,7 +1344,7 @@ Keys are file stems. Neutral shapes are not reproductions. Painter type presence
 - hair = "#2e2429": MAPPED — hair.colour = "dark"; hair.js COLOURS
 - hairStyle = "wave": MAPPED — hair.style = "curly"; hair style conversion table
 - outfit = "dress": MAPPED — no torso.outfit.trousers or trousers layer; torso.outfit.layers: ["blouse","jacket","pocket"]
-- main = "#9a979c": MAPPED — torso.outfit.layers[0].color = "#9a979c"; first torso layer
+- main = "#7a2a3c": MAPPED — torso.outfit.layers[1].color = "#7a2a3c"; outer garment for kit outfit
 - second = "#9a979c": MAPPED — torso.outfit.layers[0].color = "#9a979c"; shirt/blouse layer
 - accent = "#4a1824": MAPPED — torso.outfit.layers[1].buttonColor = "#4a1824"; torso trim priority
 - pants = "#634e46": DEFAULT — HAND52["br_w3"].pants = "#634e46"
@@ -1383,7 +1386,6 @@ Keys are file stems. Neutral shapes are not reproductions. Painter type presence
 - torso.outfit.layers[0].t = "blouse" — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[0].collar = "round" — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[1].t = "jacket" — no specified Look/Shape conversion; review source detail.
-- torso.outfit.layers[1].color = "#7a2a3c" — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[1].lapels = false — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[1].buttons = 4 — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[1].tip = 0.4 — no specified Look/Shape conversion; review source detail.
@@ -1421,6 +1423,7 @@ Keys are file stems. Neutral shapes are not reproductions. Painter type presence
 - main = "#3d6386": MAPPED — torso.outfit.layers[0].color = "#3d6386"; outer garment for kit outfit
 - second = "#f4ead6": DEFAULT — kit standard shirt cream; no under-garment layer
 - accent = "#d8b040": DEFAULT — kit standard gold trim; no trim colour in spec
+- suspCol = "#2a2a30": MAPPED — torso.outfit.layers[2].color = "#2a2a30"; suspenders layer colour
 - pants = "#2e2c34": JSON — torso.outfit.trousers = "#2e2c34"
 - wide = 0.78: JSON — torso.body.W = 0.78
 - glasses = true: MAPPED — glasses.kind = "square"; presence only; one kit glasses painter
@@ -1468,7 +1471,6 @@ Keys are file stems. Neutral shapes are not reproductions. Painter type presence
 - torso.outfit.layers[1].x = 0 — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[1].to = 0.8 — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[2].t = "suspenders" — no specified Look/Shape conversion; review source detail.
-- torso.outfit.layers[2].color = "#2a2a30" — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[2].x = 0.5 — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[2].dash = "#2a2a30" — no specified Look/Shape conversion; review source detail.
 - limbs.legLen = 1.33 — fixed SK skeleton.
@@ -1490,6 +1492,7 @@ Keys are file stems. Neutral shapes are not reproductions. Painter type presence
 - main = "#f6f2ee": MAPPED — torso.outfit.layers[0].color = "#f6f2ee"; outer garment for kit outfit
 - second = "#f4ead6": DEFAULT — kit standard shirt cream; no under-garment layer
 - accent = "#c23a32": MAPPED — torso.outfit.layers[3].color = "#c23a32"; torso trim priority
+- scarf = true: MAPPED — scarf torso layer present
 - pants = "#3b3a44": JSON — torso.outfit.trousers = "#3b3a44"
 - wide = 0.98: JSON — torso.body.W = 0.98
 - beard = "full": JSON — facialHair.kind = "full"
@@ -1632,6 +1635,9 @@ Keys are file stems. Neutral shapes are not reproductions. Painter type presence
 - second = "#f2c63a": MAPPED — torso.outfit.layers[0].color = "#f2c63a"; shirt/blouse layer
 - accent = "#c23a32": MAPPED — torso.outfit.layers[1].buckle = "#c23a32"; torso trim priority
 - pants = "#f2c63a": DEFAULT — HAND52["dotty"].pants = "#f2c63a"
+- dots = "#f4f1ec": PROSE — HAND52["dotty"].dots = "#f4f1ec"
+- scale = 0.64: MAPPED — torso.body.build = "kid"; kit kid scale
+- headK = 1.12: MAPPED — torso.body.build = "kid"; kit kid headK
 
 ### SHAPES
 - key: MAPPED — dotty.json file stem
@@ -1746,6 +1752,7 @@ Keys are file stems. Neutral shapes are not reproductions. Painter type presence
 - main = "#b8403a": MAPPED — torso.outfit.layers[0].color = "#b8403a"; first torso layer
 - second = "#b8403a": MAPPED — torso.outfit.layers[0].color = "#b8403a"; shirt/blouse layer
 - accent = "#d8b040": DEFAULT — kit standard gold trim; no trim colour in spec
+- suspCol = "#6b4a33": MAPPED — torso.outfit.layers[1].color = "#6b4a33"; suspenders layer colour
 - pants = "#4a5a7a": JSON — torso.outfit.trousers = "#4a5a7a"
 - wide = 0.82: JSON — torso.body.W = 0.82
 - beard = "goatee": JSON — facialHair.kind = "goatee"
@@ -1786,7 +1793,6 @@ Keys are file stems. Neutral shapes are not reproductions. Painter type presence
 - torso.outfit.layers[0].pattern.line = "#e8c8a0" — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[0].pattern.every = 0.16 — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[1].t = "suspenders" — no specified Look/Shape conversion; review source detail.
-- torso.outfit.layers[1].color = "#6b4a33" — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[1].x = 0.42 — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[1].dash = "#a8865e" — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[2].t = "pocket" — no specified Look/Shape conversion; review source detail.
@@ -1812,11 +1818,12 @@ Keys are file stems. Neutral shapes are not reproductions. Painter type presence
 - hat = "headscarf": MAPPED — hat.kind = "headscarf"; hat painter conversion table
 - hatCol = "#b8434e": JSON — hat.crown = "#b8434e"
 - outfit = "dress": MAPPED — no torso.outfit.trousers or trousers layer; torso.outfit.layers: ["blouse","jacket"]
-- main = "#f1e6d0": MAPPED — torso.outfit.layers[0].color = "#f1e6d0"; first torso layer
+- main = "#4f7a4a": MAPPED — torso.outfit.layers[1].color = "#4f7a4a"; outer garment for kit outfit
 - second = "#f1e6d0": MAPPED — torso.outfit.layers[0].color = "#f1e6d0"; shirt/blouse layer
 - accent = "#e9dcc0": MAPPED — torso.outfit.layers[1].buttonColor = "#e9dcc0"; torso trim priority
 - pants = "#634e46": DEFAULT — HAND52["greta"].pants = "#634e46"
 - wide = 0.9: JSON — torso.body.W = 0.9
+- dots = "#e9dcc0": PROSE — HAND52["greta"].dots = "#e9dcc0"
 
 ### SHAPES
 - key: MAPPED — greta.json file stem
@@ -1848,7 +1855,6 @@ Keys are file stems. Neutral shapes are not reproductions. Painter type presence
 - torso.outfit.layers[0].t = "blouse" — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[0].collar = "round" — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[1].t = "jacket" — no specified Look/Shape conversion; review source detail.
-- torso.outfit.layers[1].color = "#4f7a4a" — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[1].tip = 0.3 — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[1].openW = 0.5 — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[1].lapels = false — no specified Look/Shape conversion; review source detail.
@@ -1999,8 +2005,10 @@ Keys are file stems. Neutral shapes are not reproductions. Painter type presence
 - hairStyle = "ponytail": MAPPED — hair.style = "ponytail"; hair style conversion table
 - outfit = "dress": MAPPED — no torso.outfit.trousers or trousers layer; torso.outfit.layers: ["blouse","apron","buttons"]
 - main = "#9cc3e0": MAPPED — torso.outfit.layers[0].color = "#9cc3e0"; first torso layer
-- second = "#9cc3e0": MAPPED — torso.outfit.layers[0].color = "#9cc3e0"; shirt/blouse layer
+- second = "#f6f2ee": PROSE — HAND52["nurse"].second = "#f6f2ee"
 - accent = "#d6b04a": MAPPED — torso.outfit.layers[2].color = "#d6b04a"; torso trim priority
+- apron = true: MAPPED — apron torso layer present
+- apronCol = "#f6f2ee": MAPPED — torso.outfit.layers[1].color = "#f6f2ee"; apron layer colour
 - pants = "#9cc3e0": DEFAULT — HAND52["nurse"].pants = "#9cc3e0"
 - wide = 0.66: JSON — torso.body.W = 0.66
 
@@ -2036,7 +2044,6 @@ Keys are file stems. Neutral shapes are not reproductions. Painter type presence
 - torso.outfit.layers[0].t = "blouse" — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[0].collar = "round" — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[1].t = "apron" — no specified Look/Shape conversion; review source detail.
-- torso.outfit.layers[1].color = "#f6f2ee" — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[1].bib = 0.6 — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[1].width = 0.6 — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[1].bibW = 0.46 — no specified Look/Shape conversion; review source detail.
@@ -2130,11 +2137,14 @@ Keys are file stems. Neutral shapes are not reproductions. Painter type presence
 - hairStyle = "part": MAPPED — hair.style = "short"; hair style conversion table
 - hat = "cap": MAPPED — hat.kind = "ballcap"; hat painter conversion table
 - hatCol = "#4f8640": JSON — hat.crown = "#4f8640"
+- backwards = true: MAPPED — hat.backwards = true; backwards cap
 - outfit = "vest": MAPPED — jumper or vest layer; torso.outfit.layers: ["jumper"]
 - main = "#e2772c": MAPPED — torso.outfit.layers[0].color = "#e2772c"; outer garment for kit outfit
 - second = "#f4ead6": DEFAULT — kit standard shirt cream; no under-garment layer
 - accent = "#d8b040": DEFAULT — kit standard gold trim; no trim colour in spec
 - pants = "#3d5a9c": JSON — torso.outfit.trousers = "#3d5a9c"
+- scale = 0.64: MAPPED — torso.body.build = "kid"; kit kid scale
+- headK = 1.12: MAPPED — torso.body.build = "kid"; kit kid headK
 
 ### SHAPES
 - key: MAPPED — pip.json file stem
@@ -2194,6 +2204,8 @@ Keys are file stems. Neutral shapes are not reproductions. Painter type presence
 - accent = "#d9b440": MAPPED — torso.outfit.layers[1].buttonColor = "#d9b440"; torso trim priority
 - pants = "#2c3150": JSON — torso.outfit.trousers = "#2c3150"
 - wide = 0.7: JSON — torso.body.W = 0.7
+- satchel = true: PROSE — HAND52["postman"].satchel = true
+- satchelCol = "#8a5a34": PROSE — HAND52["postman"].satchelCol = "#8a5a34"
 
 ### SHAPES
 - key: MAPPED — postman.json file stem
@@ -2256,7 +2268,7 @@ Keys are file stems. Neutral shapes are not reproductions. Painter type presence
 - hair = "#6e3226": MAPPED — hair.colour = "auburn"; hair.js COLOURS
 - hairStyle = "bob": MAPPED — hair.style = "bob"; hair style conversion table
 - outfit = "dress": MAPPED — no torso.outfit.trousers or trousers layer; torso.outfit.layers: ["blouse","jacket","pocket"]
-- main = "#f4f1ec": MAPPED — torso.outfit.layers[0].color = "#f4f1ec"; first torso layer
+- main = "#2f8a86": MAPPED — torso.outfit.layers[1].color = "#2f8a86"; outer garment for kit outfit
 - second = "#f4f1ec": MAPPED — torso.outfit.layers[0].color = "#f4f1ec"; shirt/blouse layer
 - accent = "#1d5552": MAPPED — torso.outfit.layers[1].buttonColor = "#1d5552"; torso trim priority
 - pants = "#634e46": DEFAULT — HAND52["proof_june"].pants = "#634e46"
@@ -2296,7 +2308,6 @@ Keys are file stems. Neutral shapes are not reproductions. Painter type presence
 - torso.outfit.layers[0].t = "blouse" — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[0].collar = "round" — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[1].t = "jacket" — no specified Look/Shape conversion; review source detail.
-- torso.outfit.layers[1].color = "#2f8a86" — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[1].lapels = false — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[1].buttons = 3 — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[1].tip = 0.45 — no specified Look/Shape conversion; review source detail.
@@ -2391,8 +2402,9 @@ Keys are file stems. Neutral shapes are not reproductions. Painter type presence
 - main = "#2f8f8a": MAPPED — torso.outfit.layers[0].color = "#2f8f8a"; first torso layer
 - second = "#f4ead6": DEFAULT — kit standard shirt cream; no under-garment layer
 - accent = "#d8b040": DEFAULT — kit standard gold trim; no trim colour in spec
-- pants = "#634e46": DEFAULT — HAND52["ruby"].pants = "#634e46"
+- pants = "#c9a227": DEFAULT — HAND52["ruby"].pants = "#c9a227"
 - wide = 0.8: JSON — torso.body.W = 0.8
+- skirt = true: PROSE — HAND52["ruby"].skirt = true
 - glasses = true: MAPPED — glasses.kind = "sun"; presence only; one kit glasses painter
 
 ### SHAPES
@@ -2436,7 +2448,7 @@ Keys are file stems. Neutral shapes are not reproductions. Painter type presence
 - limbs.width = 0.056 — fixed LIMB_W / hand geometry.
 - limbs.handR = 0.058 — fixed LIMB_W / hand geometry.
 - hide = [] — no specified Look/Shape conversion; review source detail.
-- HAND52: GAP: _doc says “long mustard skirt”; no skirt swatch.
+- HAND52: long mustard skirt — hand mustard #c9a227 (prose-only, no skirt swatch)
 
 ## s4_big
 
@@ -2508,6 +2520,7 @@ Keys are file stems. Neutral shapes are not reproductions. Painter type presence
 - main = "#d9d3c2": MAPPED — torso.outfit.layers[0].color = "#d9d3c2"; outer garment for kit outfit
 - second = "#f4ead6": DEFAULT — kit standard shirt cream; no under-garment layer
 - accent = "#b7a15a": MAPPED — torso.outfit.layers[2].buckle = "#b7a15a"; torso trim priority
+- suspCol = "#5a3e28": MAPPED — torso.outfit.layers[1].color = "#5a3e28"; suspenders layer colour
 - pants = "#39404f": JSON — torso.outfit.trousers = "#39404f"
 - wide = 0.98: JSON — torso.body.W = 0.98
 - beard = "walrus": JSON — facialHair.kind = "walrus"
@@ -2545,7 +2558,6 @@ Keys are file stems. Neutral shapes are not reproductions. Painter type presence
 - torso.outfit.layers[0].neckW = 0.4 — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[0].neckD = 0.16 — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[1].t = "suspenders" — no specified Look/Shape conversion; review source detail.
-- torso.outfit.layers[1].color = "#5a3e28" — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[2].t = "belt" — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[2].color = "#2f2620" — no specified Look/Shape conversion; review source detail.
 - limbs.legLen = 1.14 — fixed SK skeleton.
@@ -2568,6 +2580,8 @@ Keys are file stems. Neutral shapes are not reproductions. Painter type presence
 - main = "#5f7f9e": MAPPED — torso.outfit.layers[0].color = "#5f7f9e"; first torso layer
 - second = "#5f7f9e": MAPPED — torso.outfit.layers[0].color = "#5f7f9e"; shirt/blouse layer
 - accent = "#d8b040": DEFAULT — kit standard gold trim; no trim colour in spec
+- apron = true: MAPPED — apron torso layer present
+- apronCol = "#cfc6ae": MAPPED — torso.outfit.layers[1].color = "#cfc6ae"; apron layer colour
 - pants = "#3a3a44": JSON — torso.outfit.trousers = "#3a3a44"
 - wide = 0.94: JSON — torso.body.W = 0.94
 - beard = "stubble": JSON — facialHair.kind = "stubble"
@@ -2604,7 +2618,6 @@ Keys are file stems. Neutral shapes are not reproductions. Painter type presence
 - torso.outfit.layers[0].t = "shirt" — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[0].collar = "round" — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[1].t = "apron" — no specified Look/Shape conversion; review source detail.
-- torso.outfit.layers[1].color = "#cfc6ae" — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[1].bib = true — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[1].width = 0.92 — no specified Look/Shape conversion; review source detail.
 - torso.outfit.layers[1].bibW = 0.6 — no specified Look/Shape conversion; review source detail.
@@ -2750,6 +2763,7 @@ Keys are file stems. Neutral shapes are not reproductions. Painter type presence
 - main = "#7c9cbd": MAPPED — torso.outfit.layers[0].color = "#7c9cbd"; first torso layer
 - second = "#7c9cbd": MAPPED — torso.outfit.layers[0].color = "#7c9cbd"; shirt/blouse layer
 - accent = "#b8352c": MAPPED — torso.outfit.layers[2].color = "#b8352c"; torso trim priority
+- scarf = true: MAPPED — scarf torso layer present
 - pants = "#2c3346": JSON — torso.outfit.trousers = "#2c3346"
 - wide = 0.68: JSON — torso.body.W = 0.68
 
@@ -3115,6 +3129,7 @@ Keys are file stems. Neutral shapes are not reproductions. Painter type presence
 - hat = "beanie": MAPPED — hat.kind = "beanie"; hat painter conversion table
 - hatCol = "#d0a032": JSON — hat.crown = "#d0a032"
 - hatBand = "#d0a032": PROSE — HAND52["teen"].hatBand = "#d0a032"
+- pom = true: MAPPED — hat.pom = true; beanie pompom
 - outfit = "vest": MAPPED — jumper or vest layer; torso.outfit.layers: ["jumper","pocket"]
 - main = "#8e8c94": MAPPED — torso.outfit.layers[0].color = "#8e8c94"; outer garment for kit outfit
 - second = "#f4ead6": DEFAULT — kit standard shirt cream; no under-garment layer

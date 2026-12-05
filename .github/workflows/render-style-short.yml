@@ -1,0 +1,207 @@
+name: Render Style-Short Film
+# Renders a style-short kit film (three.js + Remotion, src/films/<name>/) on the fleet.
+#
+# WHY A SECOND WORKFLOW: the kit workflow (render.yml) only renders animated-shorts-kit
+# videos (code/src/videos/<id>/timeline.ts + set.tsx, with the kit engine's gates). A
+# style-short film is a different engine (a Remotion composition per film id, rendered by
+# scripts/render.mjs, sound by scripts/mix.py), so it needs its own workflow. The shape
+# mirrors render.yml: plan (split into chunks) -> render (20 parallel runners, swangle,
+# the GPU-less GL the style guide requires) -> assemble (concat, voice, mix, verify).
+#
+# VOICE: the voice wav can never be in the repo (*.wav is git-ignored), so the dispatcher
+# passes its public URL (a GitHub Release asset, the same mechanism as render.yml's C4).
+# A film that declares a voice but gets no voice_url fails loudly — never render a voiced
+# film silent.
+#
+# VERIFY: 1080x1920, 30 fps, the expected frame count (mix.py's -shortest may trim the
+# last frame: accept expected-2..expected), duration within 0.5 s, an audio stream present.
+
+permissions:
+  contents: read
+
+on:
+  workflow_dispatch:
+    inputs:
+      film:
+        description: 'Film folder under style-short/ (and src/films/)'
+        required: true
+        default: 'abilene-paradox'
+      id:
+        description: 'Remotion composition id'
+        required: true
+        default: 'AbileneParadox'
+      frames:
+        description: 'Frame range e.g. 0-149; empty = full video'
+        required: false
+        default: ''
+      total_frames:
+        description: 'Total frames in the full video (the film DURATION x 30)'
+        required: true
+        default: '1943'
+      max_chunks:
+        description: 'Parallel chunks (max 20)'
+        required: true
+        default: '20'
+      voice_url:
+        description: 'Direct-download URL of the voice wav (e.g. a GitHub Release asset); empty = no voice download'
+        required: false
+        default: ''
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      chunks: ${{ steps.split.outputs.chunks }}
+      total_frames: ${{ steps.split.outputs.total_frames }}
+      expected_frames: ${{ steps.split.outputs.expected_frames }}
+      chunk_count: ${{ steps.split.outputs.chunk_count }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: split
+        run: |
+          python3 - <<'PY'
+          import json, math, os
+          total = int(os.environ["TOTAL_FRAMES"])
+          frames_in = os.environ.get("FRAMES", "")
+          max_chunks = max(1, min(20, int(os.environ.get("MAX_CHUNKS", "20"))))
+          if frames_in.strip():
+              a, b = frames_in.split("-")
+              start, end = int(a), int(b)
+          else:
+              start, end = 0, total - 1
+          if end > total - 1:
+              end = total - 1
+          if start < 0:
+              start = 0
+          n = min(max_chunks, end - start + 1)
+          size = math.ceil((end - start + 1) / n)
+          chunks = []
+          for i in range(n):
+              s = start + i * size
+              e = min(start + (i + 1) * size - 1, end)
+              if s > end:
+                  break
+              chunks.append({"index": i, "start": s, "end": e})
+          with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
+              fh.write(f"chunks={json.dumps(chunks)}\n")
+              fh.write(f"total_frames={total}\n")
+              fh.write(f"expected_frames={end - start + 1}\n")
+              fh.write(f"chunk_count={len(chunks)}\n")
+          PY
+        env:
+          TOTAL_FRAMES: ${{ inputs.total_frames }}
+          FRAMES: ${{ inputs.frames }}
+          MAX_CHUNKS: ${{ inputs.max_chunks }}
+
+  render:
+    needs: [plan]
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        chunk: ${{ fromJSON(needs.plan.outputs.chunks) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm ci
+        working-directory: style-short/${{ inputs.film }}
+      - run: |
+          for i in 1 2 3; do
+            npx remotion browser ensure && exit 0
+            sleep 10
+          done
+          exit 1
+        working-directory: style-short/${{ inputs.film }}
+      - run: GL=swangle node scripts/render.mjs --id "${ID}" --film "${FILM}" --name "chunk-${{ matrix.chunk.index }}" --from ${{ matrix.chunk.start }} --to ${{ matrix.chunk.end }}
+        working-directory: style-short/${{ inputs.film }}
+        env:
+          FILM: ${{ inputs.film }}
+          ID: ${{ inputs.id }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: render-shard-${{ matrix.chunk.index }}
+          path: style-short/${{ inputs.film }}/out/${{ inputs.film }}/chunk-${{ matrix.chunk.index }}.mp4
+          if-no-files-found: error
+
+  assemble:
+    needs: [plan, render]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: render-shard-*
+          merge-multiple: true
+          path: style-short/${{ inputs.film }}/shards
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: |
+          CHUNKS='${{ needs.plan.outputs.chunks }}'
+          COUNT=$(python3 -c "import json,sys; print(len(json.loads(sys.argv[1])))" "$CHUNKS")
+          cd "style-short/${FILM}"
+          for i in $(seq 0 $((COUNT - 1))); do
+            test -s "shards/chunk-$i.mp4" || { echo "::error::missing shards/chunk-$i.mp4"; exit 1; }
+          done
+          cd shards
+          rm -f list.txt
+          for i in $(seq 0 $((COUNT - 1))); do
+            echo "file 'chunk-$i.mp4'" >> list.txt
+          done
+          ffmpeg -f concat -safe 0 -i list.txt -c copy -movflags +faststart ../video-only.mp4
+        env:
+          FILM: ${{ inputs.film }}
+      - name: Download voice (voice_url)
+        run: |
+          # The voice wav can never be in the repo (*.wav is git-ignored), so the
+          # dispatcher passes its public URL. Voice declared + no URL -> fail loudly.
+          FILM="${{ inputs.film }}"
+          if [ -f "style-short/${FILM}/public/${FILM}/voice.wav" ]; then
+            echo "Voice already present in the repo - skipping download."
+            exit 0
+          fi
+          if [ -z "${{ inputs.voice_url }}" ]; then
+            echo "::error::film declares a voice but no voice_url input was given"
+            exit 1
+          fi
+          curl -fsSL --retry 3 -o voice-download.wav "${{ inputs.voice_url }}" || { echo "::error::voice download failed: curl could not fetch the URL"; exit 1; }
+          test -s voice-download.wav || { echo "::error::voice download failed: empty file"; exit 1; }
+          DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 voice-download.wav) || { echo "::error::voice download failed: ffprobe could not read the file"; exit 1; }
+          python3 -c "import sys; assert float(sys.argv[1]) > 0" "$DUR" || { echo "::error::voice download failed: no audio duration"; exit 1; }
+          mkdir -p "style-short/${FILM}/public/${FILM}"
+          ffmpeg -v error -i voice-download.wav -ar 48000 -ac 2 -c:a pcm_s16le -y "style-short/${FILM}/public/${FILM}/voice.wav" || { echo "::error::voice normalize failed"; exit 1; }
+          test -s "style-short/${FILM}/public/${FILM}/voice.wav" || { echo "::error::voice normalize failed: empty output"; exit 1; }
+          echo "Voice ready: style-short/${FILM}/public/${FILM}/voice.wav (source ${DUR}s, normalized to 48 kHz stereo)"
+      - run: |
+          # scripts/mix.py adds the voice (sound.json: narration only, no music, no SFX)
+          # and muxes it onto the picture. It runs from the project directory.
+          python3 scripts/mix.py --film "${FILM}" video-only.mp4 final.mp4
+        working-directory: style-short/${{ inputs.film }}
+        env:
+          FILM: ${{ inputs.film }}
+      - run: |
+          # Verify the final MP4: 1080x1920, 30 fps, frame count within 2 of expected
+          # (mix.py's -shortest may trim the last frame), duration within 0.5 s, audio present.
+          cd "style-short/${FILM}"
+          TOTAL=${{ needs.plan.outputs.expected_frames }}
+          W=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 final.mp4)
+          H=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 final.mp4)
+          R=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 final.mp4)
+          N=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of csv=p=0 final.mp4)
+          D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 final.mp4)
+          [ "$W" = "1080" ] || { echo "::error::width $W"; exit 1; }
+          [ "$H" = "1920" ] || { echo "::error::height $H"; exit 1; }
+          [ "$R" = "30/1" ] || { echo "::error::fps $R"; exit 1; }
+          python3 -c "import sys; n=int(sys.argv[1]); t=int(sys.argv[2]); assert t-2 <= n <= t, f'frames {n} vs expected {t}'" "$N" "$TOTAL" || { echo "::error::frames $N"; exit 1; }
+          python3 -c "assert abs($D - $TOTAL/30) < 0.5" || { echo "::error::duration $D"; exit 1; }
+          A=$(ffprobe -v error -select_streams a -show_entries stream=index -of csv=p=0 final.mp4)
+          [ -n "$A" ] || { echo "::error::no audio stream"; exit 1; }
+          echo "VERIFY OK: ${W}x${H} ${R} ${N} frames ${D}s audio present"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: final-short
+          path: style-short/${{ inputs.film }}/final.mp4
+          if-no-files-found: error

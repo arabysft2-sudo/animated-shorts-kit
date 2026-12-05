@@ -169,7 +169,7 @@ jobs:
           fi
           curl -fsSL --retry 3 -o voice-download.wav "${{ inputs.voice_url }}" || { echo "::error::voice download failed: curl could not fetch the URL"; exit 1; }
           test -s voice-download.wav || { echo "::error::voice download failed: empty file"; exit 1; }
-          DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 voice-download.wav) || { echo "::error::voice download failed: ffprobe could not read the file"; exit 1; }
+          DUR=$(ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 voice-download.wav) || { echo "::error::voice download failed: ffprobe could not read the file"; exit 1; }
           python3 -c "import sys; assert float(sys.argv[1]) > 0" "$DUR" || { echo "::error::voice download failed: no audio duration"; exit 1; }
           mkdir -p "style-short/${FILM}/public/${FILM}"
           ffmpeg -v error -i voice-download.wav -ar 48000 -ac 2 -c:a pcm_s16le -y "style-short/${FILM}/public/${FILM}/voice.wav" || { echo "::error::voice normalize failed"; exit 1; }
@@ -187,17 +187,17 @@ jobs:
           # (mix.py's -shortest may trim the last frame), duration within 0.5 s, audio present.
           cd "style-short/${FILM}"
           TOTAL=${{ needs.plan.outputs.expected_frames }}
-          W=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 final.mp4)
-          H=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 final.mp4)
-          R=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 final.mp4)
-          N=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of csv=p=0 final.mp4)
-          D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 final.mp4)
+          W=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of default=nw=1:nk=1 final.mp4)
+          H=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of default=nw=1:nk=1 final.mp4)
+          R=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of default=nw=1:nk=1 final.mp4)
+          N=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of default=nw=1:nk=1 final.mp4)
+          D=$(ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 final.mp4)
           [ "$W" = "1080" ] || { echo "::error::width $W"; exit 1; }
           [ "$H" = "1920" ] || { echo "::error::height $H"; exit 1; }
           [ "$R" = "30/1" ] || { echo "::error::fps $R"; exit 1; }
           python3 -c "import sys; n=int(sys.argv[1]); t=int(sys.argv[2]); assert t-2 <= n <= t, f'frames {n} vs expected {t}'" "$N" "$TOTAL" || { echo "::error::frames $N"; exit 1; }
           python3 -c "assert abs($D - $TOTAL/30) < 0.5" || { echo "::error::duration $D"; exit 1; }
-          A=$(ffprobe -v error -select_streams a -show_entries stream=index -of csv=p=0 final.mp4)
+          A=$(ffprobe -v error -select_streams a -show_entries stream=index -of default=nw=1:nk=1 final.mp4)
           [ -n "$A" ] || { echo "::error::no audio stream"; exit 1; }
           echo "VERIFY OK: ${W}x${H} ${R} ${N} frames ${D}s audio present"
         env:

@@ -276,13 +276,22 @@ export function buildWorld(scene: THREE.Scene): World {
   const teal = new THREE.MeshStandardMaterial({ color: '#2a7a8a', roughness: 0.35, metalness: 0.25 });
   const tealDark = new THREE.MeshStandardMaterial({ color: '#1e5a6a', roughness: 0.4, metalness: 0.25 });
   const chrome = new THREE.MeshStandardMaterial({ color: '#e8e8e8', roughness: 0.15, metalness: 0.9 });
-  const glassDark = new THREE.MeshStandardMaterial({ color: '#1a2a33', roughness: 0.1, metalness: 0.4 });
+  const glassDark = new THREE.MeshStandardMaterial({ color: '#1a2a33', roughness: 0.1, metalness: 0.4, transparent: true, opacity: 0.22 });
   const tyreM = new THREE.MeshStandardMaterial({ color: '#1a1a1a', roughness: 0.9 });
   const whitewallM = new THREE.MeshStandardMaterial({ color: '#f0ead8', roughness: 0.6 });
-  // the body: a long low slab, a cabin, a hood and a trunk with fins
+  // the body: a long low slab, a hood and a trunk with fins
   box(4.9, 0.62, 1.9, teal, car, 0, 0.62, 0);
-  box(2.4, 0.6, 1.7, teal, car, -0.3, 1.2, 0); // the cabin
-  box(2.2, 0.5, 1.6, glassDark, car, -0.3, 1.22, 0); // the windows, proud of the cabin
+  // the cabin is an OPEN glasshouse, not a solid box: a roof on four pillars, so the four inside are
+  // visible through the open sides. (The old solid cabin + solid glass hid them completely — every
+  // drive shot was an empty car.) The windshield and rear window are thin transparent panes.
+  box(2.5, 0.08, 1.75, teal, car, -0.3, 1.52, 0); // the roof
+  for (const [px, pz] of [[0.85, 0.8], [0.85, -0.8], [-1.45, 0.8], [-1.45, -0.8]] as [number, number][]) {
+    box(0.09, 0.6, 0.09, teal, car, px, 1.2, pz); // the pillars
+  }
+  const shield = box(0.04, 0.55, 1.6, glassDark, car, 0.88, 1.2, 0); // the windshield
+  shield.rotation.z = -0.12;
+  const rear = box(0.04, 0.55, 1.6, glassDark, car, -1.48, 1.2, 0); // the rear window
+  rear.rotation.z = 0.12;
   box(1.1, 0.35, 1.8, tealDark, car, 1.95, 0.85, 0); // the hood, lower than the cabin
   box(1.0, 0.4, 1.85, teal, car, -2.0, 0.9, 0); // the trunk
   for (const s of [-1, 1]) {

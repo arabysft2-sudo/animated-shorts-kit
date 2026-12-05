@@ -5,7 +5,7 @@
 // reacts with faces and gestures, and walks/drives through the places (the movement lock).
 import * as THREE from 'three';
 import { Core, DEFAULT_GRADE, Grade } from '../../engine/core';
-import { Actor, Pose } from '../../engine/cast';
+import { Actor, Face, Pose } from '../../engine/cast';
 import { Sky } from '../../engine/sky';
 import { easeInOutCubic, easeInOutSine, easeOutCubic, lerp, noise1, remap, smoothstep } from '../../engine/util';
 import { Word } from '../../types';
@@ -113,6 +113,24 @@ function drive(f: Film, t: number, a: number, b: number, x0: number, x1: number)
 function driftDust(f: Film, t: number, a: number) {
   f.world.dust.position.x = (t - a) * 0.9;
 }
+/** The four, seated inside the Buick: their heads show through the car's open sides. The car drives along x,
+ *  so the cast rides with it — their world x follows the car's x. Seated low (feet at y -0.12) so every head
+ *  stays under the roof and inside the window band. `skip` leaves one out (Jerry, when he stands by the car). */
+function inCar(f: Film, t: number, skip?: Who) {
+  const cx = f.world.car.position.x;
+  const cz = f.world.car.position.z; // 14, the road
+  const seat: Record<Who, [number, number, Face]> = {
+    jerry: [0.35, -0.42, 'worried'],
+    wife: [0.35, 0.42, 'worried'],
+    father: [-0.85, -0.42, 'neutral'],
+    mother: [-0.85, 0.42, 'worried'],
+  };
+  for (const w of ['jerry', 'wife', 'father', 'mother'] as Who[]) {
+    if (w === skip) continue;
+    const [dx, dz, face] = seat[w];
+    f.put(w, V(cx + dx, -0.12, cz + dz), { face, arms: 'down', turn: 0 });
+  }
+}
 
 /** The shot list. One shot per spoken phrase; the cut falls on the picturable noun, number or verb. */
 function shots(): Shot[] {
@@ -141,11 +159,14 @@ function shots(): Shot[] {
       act: (t, f) => driftDust(f, t, W.s2),
     },
     {
-      // the road stretching into the heat haze, the Buick parked on it in the distance
+      // the road stretching into the heat haze, the Buick parked on it in the distance, the four inside it
       id: 'wide: the road into the heat haze',
       a: W.s3, b: W.s4, look: ROAD, hand: 0.6,
       cam: (t) => ({ pos: move(t, W.s3, W.s4, V(6, 2.5, 19), V(4.5, 2.0, 17), easeInOutSine), tgt: V(0, 1.0, 14), fov: 50 }),
-      act: (t, f) => driftDust(f, t, W.s3),
+      act: (t, f) => {
+        driftDust(f, t, W.s3);
+        inCar(f, t);
+      },
     },
     {
       // nobody wanted to go: Jerry's reluctant face, a small head shake
@@ -188,11 +209,18 @@ function shots(): Shot[] {
       act: (t, f) => fan(f, t),
     },
     {
-      // the dust storm rolls in over the desert
-      id: 'wide: the dust storm rolls in',
-      a: W.s8, b: W.s9, look: ROAD, hand: 0.8,
-      cam: (t) => ({ pos: move(t, W.s8, W.s9, V(0, 2.5, 22), V(0, 3.5, 20), easeInOutSine), tgt: V(0, 3, 28), fov: 55 }),
-      act: (t, f) => driftDust(f, t, W.s8),
+      // the dust storm rolls in: the four on the balcony, worried, watching it come
+      id: 'wide: the four watch the dust storm roll in',
+      a: W.s8, b: W.s9, look: BALCONY, hand: 0.8,
+      cam: (t) => ({ pos: move(t, W.s8, W.s9, V(4.5, 2.0, 7.0), V(3.5, 1.7, 6.0), easeInOutSine), tgt: V(0, 1.2, 0), fov: 52 }),
+      act: (t, f) => {
+        fan(f, t);
+        driftDust(f, t, W.s8);
+        f.put('jerry', JERRY, { face: 'worried', arms: 'down', turn: 0.2 });
+        f.put('wife', WIFE, { face: 'worried', arms: 'down', turn: -0.2 });
+        f.put('father', FATHER, { face: 'worried', arms: 'down', turn: 0.1 });
+        f.put('mother', MOTHER, { face: 'worried', arms: 'down', turn: -0.1 });
+      },
     },
     {
       // everyone at the domino table: Jerry leans in and plays a tile
@@ -252,7 +280,7 @@ function shots(): Shot[] {
       },
     },
     {
-      // the Buick drives: a low tracking shot along the desert road, 1958, no AC
+      // the Buick drives: a low tracking shot along the desert road, 1958, no AC, the four inside it
       id: 'ground track: the Buick drives',
       a: W.s14, b: W.s15, look: ROAD, hand: 1.2, blur: 3,
       cam: (t) => {
@@ -262,6 +290,7 @@ function shots(): Shot[] {
       act: (t, f) => {
         drive(f, t, W.s14, W.s15, -16, 14);
         driftDust(f, t, W.s14);
+        inCar(f, t);
       },
     },
     {
@@ -272,6 +301,7 @@ function shots(): Shot[] {
       act: (t, f) => {
         f.world.car.position.x = 14;
         f.put('jerry', V(13.2, 0, 15.0), { face: 'blow', arms: 'fan', phase: t * 1.2, turn: 0.1 });
+        inCar(f, t, 'jerry');
       },
     },
     {
@@ -316,7 +346,7 @@ function shots(): Shot[] {
       },
     },
     {
-      // four hours there and back: the Buick drives the other way, the sun high
+      // four hours there and back: the Buick drives the other way, the sun high, the four inside it
       id: 'ground track: four hours on the road',
       a: W.s20, b: W.s21, look: ROAD, hand: 1.2, blur: 3,
       cam: (t) => {
@@ -326,10 +356,11 @@ function shots(): Shot[] {
       act: (t, f) => {
         drive(f, t, W.s20, W.s21, 14, -16);
         driftDust(f, t, W.s20);
+        inCar(f, t);
       },
     },
     {
-      // heat and dust: the car crawls through the storm
+      // heat and dust: the car crawls through the storm, the four inside it
       id: 'wide: heat and dust around the car',
       a: W.s21, b: W.s22, look: ROAD, hand: 1.0,
       cam: (t) => {
@@ -339,6 +370,7 @@ function shots(): Shot[] {
       act: (t, f) => {
         drive(f, t, W.s21, W.s22, -16, -8);
         driftDust(f, t, W.s21);
+        inCar(f, t);
       },
     },
     {
@@ -411,9 +443,10 @@ function shots(): Shot[] {
     },
     {
       // Jerry and the wife: we only went for the others' sake, sheepish, pointing at each other
+      // (the camera sits back far enough that both of them, either side of the table, stay in frame)
       id: 'medium: Jerry and the wife, for the others',
       a: W.s28, b: W.s29, look: BALCONY,
-      cam: (t) => ({ pos: move(t, W.s28, W.s29, V(0, 1.6, 5.0), V(0, 1.5, 4.5), easeInOutSine), tgt: V(0, 1.2, 0.6), fov: 46 }),
+      cam: (t) => ({ pos: move(t, W.s28, W.s29, V(0, 1.7, 6.8), V(0, 1.6, 6.3), easeInOutSine), tgt: V(0, 1.2, 0.6), fov: 50 }),
       act: (t, f) => {
         fan(f, t);
         f.put('jerry', JERRY, { face: 'smirk', arms: 'point', armsFrom: 'down', armsK: smoothstep(W.s28, W.s28 + 0.4, t), turn: 0.4 });
@@ -467,12 +500,15 @@ function shots(): Shot[] {
       act: (t, f) => {
         f.world.car.position.x = -8;
         driftDust(f, t, W.s33a);
+        inCar(f, t);
       },
     },
     {
+      // the montage's plate: Jerry at the cafeteria table, holding his stomach over the bad food
+      // (framed on Jerry + the plates, not a tight plate-only macro: a person stays in the shot)
       id: 'montage: the plate',
       a: W.s33b, b: W.s33c, look: CAFE,
-      cam: (t) => ({ pos: V(-15, 1.5, 2.8), tgt: V(-15, 0.8, 0.6), fov: 44 }),
+      cam: (t) => ({ pos: V(-15.6, 1.6, 5.0), tgt: V(-15.6, 1.0, 0.8), fov: 48 }),
       act: (t, f) => {
         f.put('jerry', C_JERRY, { face: 'worried', arms: 'belly', turn: 0.2 });
         f.put('wife', C_WIFE, { face: 'worried', arms: 'down', turn: -0.2 });

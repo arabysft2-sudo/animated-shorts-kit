@@ -39,12 +39,20 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: render-shard-*
-          run-id: ${{ inputs.source_run_id }}
-          merge-multiple: true
-          path: style-short/${{ inputs.film }}/shards
+      - name: Download render shards from source run
+        run: |
+          # actions/download-artifact cannot see artifacts of another run (it listed 0
+          # even though the 20 render-shard-* artifacts exist), so use the gh CLI,
+          # which reads the same run's artifacts through the REST API.
+          gh run download "${{ inputs.source_run_id }}" --repo arabysft2-sudo/animated-shorts-kit --pattern 'render-shard-*' --dir "style-short/${FILM}/shards"
+          # gh creates one subdirectory per artifact (shards/render-shard-N/chunk-N.mp4);
+          # flatten so the concat step sees chunk-*.mp4 directly.
+          find "style-short/${FILM}/shards" -name 'chunk-*.mp4' -exec mv {} "style-short/${FILM}/shards/" \;
+          find "style-short/${FILM}/shards" -type d -empty -delete
+          ls "style-short/${FILM}/shards"
+        env:
+          FILM: ${{ inputs.film }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: |
           cd "style-short/${FILM}/shards"

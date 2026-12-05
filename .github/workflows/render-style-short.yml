@@ -200,6 +200,8 @@ jobs:
           A=$(ffprobe -v error -select_streams a -show_entries stream=index -of csv=p=0 final.mp4)
           [ -n "$A" ] || { echo "::error::no audio stream"; exit 1; }
           echo "VERIFY OK: ${W}x${H} ${R} ${N} frames ${D}s audio present"
+        env:
+          FILM: ${{ inputs.film }}
       - uses: actions/upload-artifact@v4
         with:
           name: final-short
